@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Btn, Notice } from "@/components/ui";
-import { Check, Download, Facebook, Instagram, LinkIcon, Share, Whatsapp } from "@/components/icons";
+import { Download, Instagram, Share } from "@/components/icons";
 import { CARD_HEIGHT, CARD_WIDTH, STORY_HEIGHT, STORY_WIDTH, StoryFrame } from "@/components/ShareCard";
-import { cardToBlob, copyText, downloadBlob, shareImage } from "@/lib/share";
+import { cardToBlob, downloadBlob, shareImage } from "@/lib/share";
 import { markPlayed } from "@/lib/played";
 import { bumpStreak } from "@/lib/streak";
 import { shareUrl } from "@/lib/url";
@@ -73,17 +73,30 @@ export function ResultStage({
 
   // Build the share image before the tap. Web Share requires a fresh user
   // gesture on mobile; awaiting a full-size SVG render first can lose it.
+  // Delay a bit so the result can paint first on slower phones.
   useEffect(() => {
     shareBlobRef.current = null;
     if (typeof navigator.share !== "function" || !window.isSecureContext) return;
     let cancelled = false;
-    const timer = window.setTimeout(() => {
+    const run = () => {
       makeBlob(1)
         .then((blob) => {
           if (!cancelled) shareBlobRef.current = blob;
         })
         .catch(() => undefined);
-    }, 120);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(run, { timeout: 2500 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(run, 1500);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -97,8 +110,8 @@ export function ResultStage({
     if (typeof navigator.share !== "function" || !window.isSecureContext) {
       setMessage({
         text: window.isSecureContext
-          ? "This browser has no phone share sheet. Open zaho.app on your phone to send the card to Instagram, WhatsApp or any app — or use Save / Link below."
-          : "Native app sharing needs an HTTPS connection. Open the deployed zaho.app on your phone, or use Save / Link below.",
+          ? "This browser has no phone share sheet. Open zaho.app on your phone to send the card to Instagram, WhatsApp or any app — or use Save image below."
+          : "Native app sharing needs an HTTPS connection. Open zaho.app on your phone, or use Save image below.",
         good: true,
       });
       return;
@@ -116,7 +129,7 @@ export function ResultStage({
       });
       if (outcome === "unavailable") {
         setMessage({
-          text: "Your browser refused the share sheet. Save the snapshot for Stories, or copy the link below.",
+          text: "Your browser refused the share sheet. Save the image for Stories instead.",
           good: true,
         });
       } else if (outcome === "shared-link") {
@@ -128,7 +141,7 @@ export function ResultStage({
         setMessage({ text: "Shared. The image and link are included.", good: true });
       }
     } catch {
-      setMessage({ text: "Could not prepare the image. Use Save image or copy the link instead." });
+      setMessage({ text: "Could not prepare the image. Try Save image instead." });
     } finally {
       setBusy(null);
     }
@@ -148,29 +161,6 @@ export function ResultStage({
     }
   };
 
-  const handleCopy = async () => {
-    setBusy("link");
-    setMessage(null);
-    const ok = await copyText(shareText.replace(/\n\n/g, "\n"));
-    setMessage({
-      text: ok
-        ? "Copied with the result link. Paste it anywhere."
-        : "Copy failed — long-press the address bar instead.",
-    });
-    setBusy(null);
-  };
-
-  const handleFacebook = () => {
-    window.open(
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(href)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-  };
-
-  const handleWhatsapp = () => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
-  };
 
   return (
     <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
@@ -231,58 +221,25 @@ export function ResultStage({
           {busy === "share" ? "Opening share sheet…" : "Share result"}
         </Btn>
 
-        <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2">
           <Btn
             variant="soft"
             size="lg"
             onClick={handleSave}
             disabled={busy !== null}
             aria-label="Save the result snapshot"
-            className="flex-col gap-0.5 px-2"
+            className="w-full"
           >
             <Download className="size-4" />
-            <span className="text-[10px] font-medium tracking-wide text-ink/65">Save</span>
-          </Btn>
-          <Btn
-            variant="soft"
-            size="lg"
-            onClick={handleCopy}
-            disabled={busy !== null}
-            aria-label="Copy result link"
-            className="flex-col gap-0.5 px-2"
-          >
-            {message?.good && busy === null ? <Check className="size-4 text-success" /> : <LinkIcon className="size-4" />}
-            <span className="text-[10px] font-medium tracking-wide text-ink/65">Link</span>
-          </Btn>
-          <Btn
-            variant="soft"
-            size="lg"
-            onClick={handleFacebook}
-            disabled={busy !== null}
-            aria-label="Share on Facebook"
-            className="flex-col gap-0.5 px-2"
-          >
-            <Facebook className="size-4" />
-            <span className="text-[10px] font-medium tracking-wide text-ink/65">Facebook</span>
-          </Btn>
-          <Btn
-            variant="soft"
-            size="lg"
-            onClick={handleWhatsapp}
-            disabled={busy !== null}
-            aria-label="Share on WhatsApp"
-            className="flex-col gap-0.5 px-2"
-          >
-            <Whatsapp className="size-4" />
-            <span className="text-[10px] font-medium tracking-wide text-ink/65">WhatsApp</span>
+            Save image
           </Btn>
         </div>
 
         {canNativeShare === false && (
           <p className="px-1 text-[10.5px] leading-relaxed text-ink/55">
             {window.isSecureContext
-              ? "No app share sheet in this browser — Save the image or copy the link below."
-              : "App sharing needs HTTPS on this device. Save the image or copy the link below."}
+              ? "No app share sheet in this browser — use Save image below."
+              : "App sharing needs HTTPS on this device. Use Save image below."}
           </p>
         )}
 

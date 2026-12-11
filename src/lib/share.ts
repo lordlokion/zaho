@@ -1,5 +1,3 @@
-import { toBlob } from "html-to-image";
-
 export type ShareOutcome =
   | "shared"
   | "shared-link"
@@ -10,6 +8,7 @@ export type ShareOutcome =
 
 export async function cardToBlob(node: HTMLElement, pixelRatio = 2, width = 1080, height = 1350): Promise<Blob> {
   await document.fonts.ready.catch(() => undefined);
+  const { toBlob } = await import("html-to-image");
   const options = {
     pixelRatio,
     cacheBust: true,

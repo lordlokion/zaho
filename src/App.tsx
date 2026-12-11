@@ -1,11 +1,16 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Layout } from "@/components/Layout";
 import { Home } from "@/pages/Home";
 import { GamePage } from "@/pages/GamePage";
 import { QuizPlayer } from "@/pages/QuizPlayer";
 import { NotFound } from "@/pages/NotFound";
+
+function LegacyGameRedirect() {
+  const { slug } = useParams<{ slug: string }>();
+  return <Navigate to={slug ? `/${slug}` : "/"} replace />;
+}
 
 export default function App() {
   const location = useLocation();
@@ -28,9 +33,10 @@ export default function App() {
         >
           <Routes location={location}>
             <Route path="/" element={<Home />} />
-            <Route path="/g/:slug" element={<GamePage />} />
+            <Route path="/g/:slug" element={<LegacyGameRedirect />} />
             <Route path="/q/:payload" element={<QuizPlayer />} />
             <Route path="/404" element={<NotFound />} />
+            <Route path="/:slug" element={<GamePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </motion.div>

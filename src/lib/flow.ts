@@ -9,7 +9,7 @@ export function useFlow(initial: Phase = "form") {
   const [phase, setPhase] = useState<Phase>(initial);
   const timer = useRef<number | null>(null);
 
-  const reveal = useCallback((after: () => void, delay = 1400) => {
+  const reveal = useCallback((after: () => void, delay = 800) => {
     setPhase("loading");
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {

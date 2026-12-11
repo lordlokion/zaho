@@ -68,7 +68,7 @@ function MoreApps({ current }: { current: string }) {
           return (
             <Link
               key={item.slug}
-              to={`/g/${item.slug}`}
+              to={`/${item.slug}`}
               className="group flex min-w-0 items-center gap-3 rounded-2xl border border-ink/12 bg-ink/[0.04] p-4 transition hover:border-ink/20 hover:bg-ink/[0.06]"
             >
               <EmojiTile emoji={item.emoji} accent={item.accent} size="sm" />

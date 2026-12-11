@@ -32,7 +32,7 @@ export function Home() {
 
   const random = () => {
     const game = games[Math.floor(Math.random() * games.length)];
-    navigate(`/g/${game.slug}`);
+    navigate(`/${game.slug}`);
   };
 
   return (
@@ -41,18 +41,16 @@ export function Home() {
       <section className="relative">
         <div className="grid items-center gap-16 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-wrap items-center gap-2"
-            >
-              <Chip dot="var(--color-success)">20 apps · free · no signup</Chip>
-              <Chip>
-                <Sparkle className="size-3 text-brand" /> 2027 energy
-              </Chip>
-              {streak > 0 && <Chip>🔥 {streak}-day streak</Chip>}
-            </motion.div>
+            {streak > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="flex flex-wrap items-center gap-2"
+              >
+                <Chip>🔥 {streak}-day streak</Chip>
+              </motion.div>
+            )}
 
             <motion.h1
               initial={{ opacity: 0, y: 16 }}
@@ -83,7 +81,7 @@ export function Home() {
               transition={{ duration: 0.6, delay: 0.18 }}
               className="mt-8 flex flex-wrap items-center gap-4"
             >
-              <LinkBtn to="/g/love" variant="primary" size="lg" arrow>
+              <LinkBtn to="/love" variant="primary" size="lg" arrow>
                 Start with love
               </LinkBtn>
               <a href="#apps">
@@ -201,7 +199,7 @@ export function Home() {
                 <Dice className="size-4" /> Pick a random app
               </span>
             </button>
-            <LinkBtn to="/g/who-knows-me" variant="soft" size="lg">
+            <LinkBtn to="/who-knows-me" variant="soft" size="lg">
               Build a friend quiz
             </LinkBtn>
           </div>
@@ -234,7 +232,7 @@ function DailyDrop() {
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <EmojiTile emoji={drop.emoji} accent={drop.accent} size="lg" />
-            <LinkBtn to={`/g/${drop.slug}`} variant="accent" accent="#17111f" size="lg" arrow>
+            <LinkBtn to={`/${drop.slug}`} variant="accent" accent="#17111f" size="lg" arrow>
               Play the drop
             </LinkBtn>
           </div>
@@ -254,7 +252,7 @@ function GameCard({ game, played }: { game: GameMeta; played: boolean }) {
   return (
     <div className="lg:col-span-4">
       <Link
-        to={`/g/${game.slug}`}
+        to={`/${game.slug}`}
         className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-ink/12 bg-card/70 p-6 shadow-[4px_4px_0_#17111f0d] transition duration-300 hover:-translate-y-1 hover:border-ink/25 hover:shadow-[7px_7px_0_#17111f1a]"
         style={{ "--accent": game.accent } as CSSProperties}
       >

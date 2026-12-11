@@ -214,7 +214,7 @@ export function ShareCard({
               Try yours <span style={{ fontSize: 22, lineHeight: 0.8 }}>→</span>
             </span>
             <span style={{ color: tone === "paper" ? "#17111f" : "#f7f2e9e6", fontWeight: 700, fontSize: 28, whiteSpace: "nowrap" }}>
-              zaho.app/g/{slug}
+              zaho.app/{slug}
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, letterSpacing: "0.14em", textTransform: "uppercase" }}>
@@ -461,7 +461,7 @@ export function StoryFrame({
           color: "#17111f99",
         }}
       >
-        <span style={{ fontWeight: 700, color: "#17111f" }}>zaho.app/g/{slug}</span>
+        <span style={{ fontWeight: 700, color: "#17111f" }}>zaho.app/{slug}</span>
         <span
           style={{
             display: "inline-flex",

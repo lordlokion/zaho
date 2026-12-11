@@ -182,7 +182,7 @@ export function QuizBuilder({
             <Btn variant="soft" size="sm" onClick={() => setGenerated(null)}>
               Edit quiz
             </Btn>
-            <LinkBtn to={`/g/${kind === "wkm" ? "who-knows-me" : "crush-quiz"}`} variant="ghost" size="sm">
+            <LinkBtn to={`/${kind === "wkm" ? "who-knows-me" : "crush-quiz"}`} variant="ghost" size="sm">
               Start over
             </LinkBtn>
           </div>

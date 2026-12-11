@@ -139,7 +139,7 @@ function Play({ quiz }: { quiz: Quiz }) {
               <Btn variant="soft" size="sm" onClick={() => navigator.clipboard?.writeText(window.location.href)}>
                 Copy quiz link
               </Btn>
-              <Link to={`/g/${slug}`} className="inline-flex h-9 items-center rounded-full px-4 text-[13px] text-ink/65 transition hover:bg-ink/5 hover:text-ink">
+              <Link to={`/${slug}`} className="inline-flex h-9 items-center rounded-full px-4 text-[13px] text-ink/65 transition hover:bg-ink/5 hover:text-ink">
                 Make my own quiz →
               </Link>
             </div>
@@ -205,7 +205,7 @@ function CreateYours({ mini }: { mini?: boolean }) {
   if (mini) {
     return (
       <p className="mt-4 text-center text-[11px] text-ink/70">
-        Want your own? <Link to="/g/who-knows-me" className="text-ink/70 underline underline-offset-4">Build a quiz in 60 seconds</Link>
+        Want your own? <Link to="/who-knows-me" className="text-ink/70 underline underline-offset-4">Build a quiz in 60 seconds</Link>
       </p>
     );
   }
@@ -217,10 +217,10 @@ function CreateYours({ mini }: { mini?: boolean }) {
         Three questions is all it takes to find out who actually pays attention.
       </p>
       <div className="mt-4 flex justify-center gap-2">
-        <LinkBtn to="/g/who-knows-me" variant="soft" size="sm">
+        <LinkBtn to="/who-knows-me" variant="soft" size="sm">
           Who knows me better
         </LinkBtn>
-        <LinkBtn to="/g/crush-quiz" variant="ghost" size="sm">
+        <LinkBtn to="/crush-quiz" variant="ghost" size="sm">
           Crush quiz
         </LinkBtn>
       </div>
@@ -238,7 +238,7 @@ function BrokenQuiz() {
         make a fresh one.
       </p>
       <div className="mt-6 flex justify-center gap-2">
-        <LinkBtn to="/g/who-knows-me" variant="primary" size="md" arrow>
+        <LinkBtn to="/who-knows-me" variant="primary" size="md" arrow>
           Build a quiz
         </LinkBtn>
         <LinkBtn to="/" variant="soft" size="md">

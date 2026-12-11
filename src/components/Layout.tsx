@@ -22,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const random = () => {
     const game = games[Math.floor(Math.random() * games.length)];
-    navigate(`/g/${game.slug}`);
+    navigate(`/${game.slug}`);
   };
 
   return (
@@ -103,7 +103,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <a href="/#privacy" className="transition hover:text-ink">
                 Privacy
               </a>
-              <Link to="/g/who-knows-me" className="transition hover:text-ink">
+              <Link to="/who-knows-me" className="transition hover:text-ink">
                 Make a quiz
               </Link>
             </div>

@@ -15,7 +15,7 @@ export function NotFound() {
             See all apps
           </Btn>
         </Link>
-        <Link to="/g/love">
+        <Link to="/love">
           <Btn variant="soft" size="lg">
             Calculate love instead
           </Btn>
