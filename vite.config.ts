@@ -11,5 +11,12 @@ export default defineConfig({
   },
   build: {
     target: "es2022",
+    rollupOptions: {
+      output: {
+        // The QR encoder is only needed on result cards. Keeping it in its own
+        // chunk keeps the main bundle below the size-warning threshold.
+        manualChunks: { qrcode: ["qrcode-generator"] },
+      },
+    },
   },
 });
