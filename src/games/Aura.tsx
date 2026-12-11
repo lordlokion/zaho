@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { CardKicker, CardSticker, CardTitle, ShareCard } from "@/components/ShareCard";
+import { AnswerLogic, type LogicReceipt } from "@/components/details";
 import { FormPanel, Scanning, SoloForm } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
-import { Field } from "@/components/ui";
+import { ChoiceField, Field } from "@/components/ui";
 import { useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
 import { ageFromBirthday, hash, makeRng, pick } from "@/lib/seed";
@@ -45,13 +46,70 @@ const drains = [
   "someone reading over your shoulder",
 ];
 
+type AuraQuestion = {
+  q: string;
+  options: Array<{ label: string; color: string }>;
+};
+
+const auraQuestions: AuraQuestion[] = [
+  {
+    q: "It's 11pm. Your energy is…",
+    options: [
+      { label: "Soft playlist, one thought too many", color: "Violet" },
+      { label: "Texting the group chat something unhinged", color: "Rose" },
+      { label: "Still online, still researching", color: "Electric Blue" },
+      { label: "Asleep. Genuinely thriving.", color: "Mint" },
+    ],
+  },
+  {
+    q: "Your ideal recharge…",
+    options: [
+      { label: "A long walk with no destination", color: "Emerald" },
+      { label: "Golden hour and a good photo", color: "Gold" },
+      { label: "A locked door and a new playlist", color: "Midnight" },
+      { label: "A crush, a snack, and a little chaos", color: "Sunset" },
+    ],
+  },
+  {
+    q: "In a group, you're the one who…",
+    options: [
+      { label: "Reads the room before entering", color: "Violet" },
+      { label: "Says the thing everyone was thinking", color: "Crimson" },
+      { label: "Has a plan and a backup plan", color: "Gold" },
+      { label: "Disappears and comes back with snacks", color: "Lilac" },
+    ],
+  },
+];
+
 type AuraResult = ReturnType<typeof compute>;
 
-function compute(name: string, birthday: string) {
-  const seed = `${name.toLowerCase()}|${birthday}|aura`;
+function compute(name: string, birthday: string, answers: string[] = []) {
+  const seed = [name.toLowerCase(), birthday, answers.join("-"), "aura"].join("|");
   const rng = makeRng(seed);
-  const aura = auras[hash(seed) % auras.length];
+  const votes = new Map<string, number>();
+  const seededColor = auras[hash(seed) % auras.length].color;
+  votes.set(seededColor, 1);
+  answers.forEach((answer, index) => {
+    const option = auraQuestions[index]?.options[Number(answer)];
+    if (option) votes.set(option.color, (votes.get(option.color) ?? 0) + 2);
+  });
+  const [winnerColor] = [...votes.entries()].sort(
+    (a, b) => b[1] - a[1] || hash(`${seed}|${a[0]}`) - hash(`${seed}|${b[0]}`),
+  )[0];
+  const aura = auras.find((entry) => entry.color === winnerColor) ?? auras[0];
   const age = birthday ? ageFromBirthday(birthday) : 0;
+  const receipts: LogicReceipt[] = answers.flatMap((answer, index) => {
+    const question = auraQuestions[index];
+    const option = question?.options[Number(answer)];
+    if (!question || !option) return [];
+    return [
+      {
+        question: question.q,
+        answer: option.label,
+        points: [{ label: `${option.color} aura`, value: 2 }],
+      },
+    ];
+  });
   return {
     ...aura,
     id: hash(seed),
@@ -66,6 +124,7 @@ function compute(name: string, birthday: string) {
       "You've been one good night's sleep from world domination for years.",
     ]),
     palette: [aura.from, aura.to] as [string, string],
+    receipts,
   };
 }
 
@@ -74,22 +133,31 @@ function pick2(rng: () => number): number {
 }
 
 export default function Aura() {
-  const params = useMountParams(["n", "d"]);
+  const params = useMountParams(["n"], ["d", "q"]);
   const [name, setName] = useState(() => params?.n ?? recallValue("name"));
   const [birthday, setBirthday] = useState(() => params?.d ?? "");
-  const [result, setResult] = useState<AuraResult | null>(params ? compute(params.n, params.d) : null);
+  const [answers, setAnswers] = useState<string[]>(() => (params?.q ? params.q.split("-").slice(0, auraQuestions.length) : []));
+  const [result, setResult] = useState<AuraResult | null>(() =>
+    params ? compute(params.n, params.d ?? "", params.q ? params.q.split("-") : []) : null,
+  );
   const { phase, reveal, reset } = useFlow(params ? "result" : "form");
 
   useEffect(() => {
     if (phase === "result" && result) {
-      setParams({ n: name.trim(), d: birthday });
+      const query: Record<string, string> = { n: name.trim() };
+      if (birthday) query.d = birthday;
+      if (answers.some(Boolean)) query.q = answers.join("-");
+      setParams(query);
       rememberValue("name", name);
     }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const complete = Boolean(name.trim()) && auraQuestions.every((_, index) => Boolean(answers[index]));
+
   const submit = () => {
+    if (!complete) return;
     reveal(() => {
-      setResult(compute(name, birthday));
+      setResult(compute(name, birthday, answers));
       celebrate(["#e879f9", "#c084fc", "#f0abfc", "#67e8f9"]);
     }, 1500);
   };
@@ -97,6 +165,7 @@ export default function Aura() {
   const restart = () => {
     clearParams();
     reset();
+    setAnswers([]);
     setResult(null);
   };
 
@@ -121,9 +190,9 @@ export default function Aura() {
                   height: 300,
                   borderRadius: "50%",
                   flexShrink: 0,
-                  background: `radial-gradient(circle at 32% 28%, #ffffffcc 0%, ${result.from} 34%, ${result.to} 68%, #0a0810 100%)`,
-                  boxShadow: `0 0 120px -10px ${result.to}, inset 0 0 60px -20px #000`,
-                  border: "1px solid #ffffff33",
+                  background: `radial-gradient(circle at 32% 28%, #ffffff 0%, ${result.from} 34%, ${result.to} 68%, #fffaf0 100%)`,
+                  boxShadow: `0 24px 80px -30px ${result.to}, inset 0 0 60px -20px #ffffff`,
+                  border: "1px solid #17111f1f",
                 }}
               />
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -174,13 +243,18 @@ export default function Aura() {
           </div>
         </div>
         <p className="mt-4 text-center text-[11px] text-ink/70">Your aura color is {result.color.toLowerCase()} because of math. Very serious math.</p>
+        <AnswerLogic
+          receipts={result.receipts}
+          accent={accent}
+          note="Three answers plus your name and birthday. The winning color needed the most votes — and here is exactly how it got them."
+        />
       </ResultStage>
     );
   }
 
   return (
-    <FormPanel accent={accent} title="What color is your energy?" subtitle="Name and birthday in. A whole personality color out. The science is decorative.">
-      <SoloForm accent={accent} cta="Read my aura" disabled={!name.trim()} onSubmit={submit}>
+    <FormPanel accent={accent} title="What color is your energy?" subtitle="Name, birthday and three quick reads. The aura needs context before it commits.">
+      <SoloForm accent={accent} cta="Read my aura" disabled={!complete} onSubmit={submit}>
         <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aryan" maxLength={32} />
         <Field
           label="Birthday"
@@ -190,6 +264,24 @@ export default function Aura() {
           onChange={(e) => setBirthday(e.target.value)}
           max={new Date().toISOString().slice(0, 10)}
         />
+        {auraQuestions.map((question, index) => (
+          <ChoiceField
+            key={question.q}
+            label={question.q}
+            value={answers[index] ?? ""}
+            onChange={(value) =>
+              setAnswers((previous) => {
+                const next = [...previous];
+                next[index] = value;
+                return next;
+              })
+            }
+            options={question.options.map((option, optionIndex) => ({
+              value: String(optionIndex),
+              label: option.label,
+            }))}
+          />
+        ))}
       </SoloForm>
       <div className="mt-6 flex justify-center gap-2">
         {auras.slice(0, 6).map((aura, i) => (

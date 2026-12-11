@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { CardKicker, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { CardFacts, CardKicker, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { RelationshipDetailsView } from "@/components/RelationshipDetails";
 import { FormPanel, Scanning, SoloForm } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { ChoiceField, Field } from "@/components/ui";
 import { useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
+import { buildRelationshipDetails } from "@/lib/relationship";
 import { makeRng, pick } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
@@ -67,6 +69,7 @@ function compute(name: string, city = "", age = "", gender = "") {
   );
   const basePlace = pick(rng, places);
   const place = city.trim() ? `${basePlace}, probably near ${city.trim()}` : basePlace;
+  const chance = Math.round(72 + rng() * 27);
   return {
     first,
     second,
@@ -74,10 +77,11 @@ function compute(name: string, city = "", age = "", gender = "") {
     month: pick(rng, months),
     sign: pick(rng, signs),
     nameShape: `${first}${pick(rng, suffix)}${second.toLowerCase()}`,
-    chance: Math.round(72 + rng() * 27),
+    chance,
     aAge,
     city: city.trim(),
     genderLabel: prettyGender(gender),
+    details: buildRelationshipDetails([name, city, aAge, gender, "soulmate"].join("|"), "soulmate", chance),
   };
 }
 
@@ -143,18 +147,18 @@ export default function Soulmate() {
         onAgain={restart}
         card={
           <ShareCard accent={accent} emoji="💌" index={3} slug="soulmate">
-            <div className="flex flex-col items-center text-center" style={{ gap: 20 }}>
+            <div className="flex flex-col items-center text-center" style={{ gap: 18 }}>
               <CardKicker accent={accent}>soulmate initial</CardKicker>
               <div
                 style={{
-                  width: 360,
-                  height: 360,
+                  width: 300,
+                  height: 300,
                   borderRadius: "50%",
                   display: "grid",
                   placeItems: "center",
                   border: `2px solid ${accent}55`,
-                  background: `radial-gradient(circle at 32% 26%, ${accent}55, #0d0a14 70%)`,
-                  boxShadow: `0 0 120px -20px ${accent}88, inset 0 0 80px -20px ${accent}44`,
+                  background: `radial-gradient(circle at 32% 26%, #fffaf0, ${accent}18 62%, ${accent}0d)`,
+                  boxShadow: `0 24px 70px -32px ${accent}88, inset 0 0 80px -30px ${accent}44`,
                 }}
               >
                 <motion.span
@@ -164,20 +168,31 @@ export default function Soulmate() {
                   style={{
                     fontFamily: "var(--font-display)",
                     fontWeight: 800,
-                    fontSize: 232,
+                    fontSize: 206,
                     lineHeight: 0.8,
                     letterSpacing: "-0.06em",
-                    color: "#fffaf0",
-                    textShadow: `0 0 80px ${accent}`,
+                    color: "#17111f",
+                    textShadow: `0 12px 50px ${accent}55`,
                   }}
                 >
                   {result.first}
                 </motion.span>
               </div>
-              <CardTitle size={54}>Their name starts with {result.first}</CardTitle>
+              <CardTitle size={52}>Their name starts with {result.first}</CardTitle>
+              <CardSub>
+                {result.details.traits[0].emoji} {result.details.traits[0].title} +{" "}
+                {result.details.traits[1].emoji} {result.details.traits[1].title}
+              </CardSub>
               {identity && <CardSub>{identity} · manifesting in progress</CardSub>}
-              <CardSub>{result.sign}</CardSub>
               <CardSticker accent={accent}>{result.chance}% cosmic certainty</CardSticker>
+              <CardFacts
+                accent={accent}
+                facts={[
+                  { emoji: "🎨", label: "lucky color", value: result.details.luckyColor.name },
+                  { emoji: result.details.spiritAnimal.emoji, label: "spirit animal", value: result.details.spiritAnimal.name },
+                  { emoji: result.details.luckyDay.emoji, label: "manifest day", value: result.details.luckyDay.name },
+                ]}
+              />
             </div>
           </ShareCard>
         }
@@ -200,6 +215,7 @@ export default function Soulmate() {
           Their name is probably <span style={{ color: accent }}>{result.nameShape}…</span> or not. The universe is
           mysterious. Your group chat is not.
         </p>
+        <RelationshipDetailsView details={result.details} accent={accent} people={[name, "your soulmate"]} />
       </ResultStage>
     );
   }

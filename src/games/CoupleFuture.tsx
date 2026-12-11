@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { CardKicker, CardNames, CardRows, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { CardFacts, CardKicker, CardNames, CardRows, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { RelationshipDetailsView } from "@/components/RelationshipDetails";
 import { FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { Btn, ChoiceField, Field } from "@/components/ui";
 import { useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
-import { intBetween, makeRng, pickN } from "@/lib/seed";
+import { buildRelationshipDetails } from "@/lib/relationship";
+import { intBetween, makeRng, pickN, vibeScore } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
@@ -47,7 +49,9 @@ type FutureResult = ReturnType<typeof compute>;
 function compute(a: string, b: string, met = "", ageA = "", ageB = "", first = "") {
   const aAge = validAge(ageA) ? ageA : "24";
   const bAge = validAge(ageB) ? ageB : "25";
-  const rng = makeRng([a, b, met, aAge, bAge, first, "future"].join("|"));
+  const seed = [a, b, met, aAge, bAge, first, "future"].join("|");
+  const rng = makeRng(seed);
+  const score = vibeScore(`${seed}|score`, 58, 98);
   const start = 2027 + intBetween(rng, 0, 2);
   const picked = pickN(rng, events, 4);
   let year = start;
@@ -75,6 +79,8 @@ function compute(a: string, b: string, met = "", ageA = "", ageB = "", first = "
     met: met.trim() || "somewhere mildly unhinged",
     aAge,
     bAge,
+    score,
+    details: buildRelationshipDetails(seed, "future", score),
   };
 }
 
@@ -150,6 +156,14 @@ export default function CoupleFuture() {
             <CardTitle size={54}>{result.headline}</CardTitle>
             <CardRows rows={result.timeline.map((t) => ({ label: t.year, value: t.event }))} accent={accent} />
             <CardSticker accent={accent}>accuracy: allegedly 🔮</CardSticker>
+            <CardFacts
+              accent={accent}
+              facts={[
+                { emoji: result.details.destination.emoji, label: "trip", value: result.details.destination.name },
+                { emoji: result.details.dateIdea.emoji, label: "date idea", value: result.details.dateIdea.title },
+                { emoji: result.details.spiritAnimal.emoji, label: "spirit animal", value: result.details.spiritAnimal.name },
+              ]}
+            />
           </ShareCard>
         }
       >
@@ -189,6 +203,7 @@ export default function CoupleFuture() {
             Somewhere in there, you adopt a pet named <span style={{ color: accent }}>{result.petName}</span>.
           </div>
         </div>
+        <RelationshipDetailsView details={result.details} accent={accent} people={[a, b]} />
       </ResultStage>
     );
   }

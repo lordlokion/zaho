@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { CardKicker, CardNames, CardStat, CardSticker, CardTitle, ShareCard } from "@/components/ShareCard";
+import { CardFacts, CardKicker, CardNames, CardStat, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { RelationshipDetailsView } from "@/components/RelationshipDetails";
 import { DuoForm, FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { useCountUp, useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
+import { buildRelationshipDetails } from "@/lib/relationship";
 import { intBetween, key, makeRng, pick, pickN, vibeScore } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
@@ -56,6 +58,7 @@ function compute(a: string, b: string) {
     evidence: pickN(rng, evidence, 3),
     distance: (threat / 22).toFixed(1),
     since: intBetween(rng, 2016, 2025),
+    details: buildRelationshipDetails(seed, "enemy", threat),
   };
 }
 
@@ -114,8 +117,20 @@ export default function SecretEnemy() {
             <CardKicker accent={accent}>secret enemy report</CardKicker>
             <CardStat value={result.threat} suffix="%" accent={accent} />
             <CardNames left={a} right={b} accent={accent} />
+            <CardSub>
+              {result.details.traits[0].emoji} {result.details.traits[0].title} +{" "}
+              {result.details.traits[1].emoji} {result.details.traits[1].title}
+            </CardSub>
             <CardTitle size={46}>{result.crime}.</CardTitle>
             <CardSticker accent={accent}>threat level: {result.title.toLowerCase()}</CardSticker>
+            <CardFacts
+              accent={accent}
+              facts={[
+                { emoji: "🎨", label: "escape color", value: result.details.luckyColor.name },
+                { emoji: result.details.spiritAnimal.emoji, label: "spirit animal", value: result.details.spiritAnimal.name },
+                { emoji: result.details.luckyDay.emoji, label: "watch day", value: result.details.luckyDay.name },
+              ]}
+            />
           </ShareCard>
         }
       >
@@ -147,6 +162,7 @@ export default function SecretEnemy() {
             </div>
           </div>
         </div>
+        <RelationshipDetailsView details={result.details} accent={accent} people={[a, b]} />
         <p className="mt-4 text-center text-[12px] text-ink/65">
           This is a joke. Probably. Don't send it to the group chat if the group chat is the problem.
         </p>

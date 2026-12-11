@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { CardKicker, CardSticker, CardTitle, ShareCard } from "@/components/ShareCard";
+import { AnswerLogic, type LogicReceipt } from "@/components/details";
 import { FormPanel, Scanning, SoloForm } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
-import { Field } from "@/components/ui";
+import { ChoiceField, Field } from "@/components/ui";
 import { useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
 import { intBetween, makeRng, pick, titleCase } from "@/lib/seed";
@@ -33,13 +34,50 @@ const taglines = [
   "Heritage, allegedly.",
 ];
 
+const brandVibes = ["quiet luxury", "streetwear", "skincare", "fragrance"];
+const brandAudiences = [
+  "people who already know",
+  "the group chat, eventually",
+  "your ex, specifically",
+  "the algorithm",
+];
+const brandDrops = [
+  "a limited run of 40",
+  "a waitlist you'll never clear",
+  "one colourway, one weekend",
+  "a pop-up in a city you can't pronounce",
+];
+
+const brandQuestions = [
+  {
+    q: "Pick the brand's energy",
+    options: ["Quiet luxury, no logo, no explanation", "Streetwear with one cryptic word", "Skincare that sounds like chemistry", "Fragrance named after a feeling"],
+  },
+  {
+    q: "Who is it actually for?",
+    options: ["People who already know", "The group chat, eventually", "Your ex, specifically", "The algorithm"],
+  },
+  {
+    q: "How impossible is it to buy?",
+    options: ["One object, no restock", "A waitlist with a waitlist", "A global drop that sells out in 40 seconds", "You have to know someone"],
+  },
+];
+
 type BrandResult = ReturnType<typeof compute>;
 
-function compute(raw: string) {
+function compute(raw: string, answers: string[] = []) {
   const name = titleCase(raw.trim() || "Anonymous");
-  const seed = `${raw.toLowerCase()}|brand`;
+  const seed = [raw.toLowerCase(), answers.join("-"), "brand"].join("|");
   const rng = makeRng(seed);
-  const category = pick(rng, categories);
+  const vibe = brandVibes[Number(answers[0])] ?? pick(rng, brandVibes);
+  const category = categories.find((entry) => entry.name === vibe) ?? pick(rng, categories);
+  const audience = brandAudiences[Number(answers[1])] ?? pick(rng, brandAudiences);
+  const drop = brandDrops[Number(answers[2])] ?? pick(rng, [
+    "a limited run of 40",
+    "one colourway, one weekend",
+    "a waitlist you'll never clear",
+    "a pop-up in a city you can't pronounce",
+  ]);
   const formats = [
     `${name.toUpperCase()}®`,
     `MAISON ${name.toUpperCase()}`,
@@ -48,6 +86,23 @@ function compute(raw: string) {
     `STUDIO ${name.toUpperCase()}`,
   ];
   const brand = pick(rng, formats);
+  const receipts: LogicReceipt[] = answers.flatMap((answer, index) => {
+    const question = brandQuestions[index];
+    const option = question?.options[Number(answer)];
+    if (!question || !option) return [];
+    return [
+      {
+        question: question.q,
+        answer: option,
+        points: [
+          {
+            label: index === 0 ? "category" : index === 1 ? "audience" : "distribution",
+            value: 1,
+          },
+        ],
+      },
+    ];
+  });
   return {
     brand,
     name,
@@ -55,27 +110,37 @@ function compute(raw: string) {
     year: intBetween(rng, 1998, 2021),
     tagline: pick(rng, taglines),
     monogram: name.slice(0, 1).toUpperCase() + (name.split(" ")[1]?.slice(0, 1).toUpperCase() ?? "·"),
-    drop: pick(rng, ["a limited run of 40", "one colourway, one weekend", "a waitlist you'll never clear", "a pop-up in a city you can't pronounce"]),
+    drop,
+    audience,
     founder: pick(rng, ["a former architect", "a very private family", "an ex-editor who left fashion", "a person who only wears black", "someone who hates the word 'brand'"]),
+    receipts,
   };
 }
 
 export default function Brand() {
-  const params = useMountParams(["n"]);
+  const params = useMountParams(["n"], ["q"]);
   const [name, setName] = useState(() => params?.n ?? recallValue("name"));
-  const [result, setResult] = useState<BrandResult | null>(params ? compute(params.n) : null);
+  const [answers, setAnswers] = useState<string[]>(() => (params?.q ? params.q.split("-").slice(0, brandQuestions.length) : []));
+  const [result, setResult] = useState<BrandResult | null>(() =>
+    params ? compute(params.n, params.q ? params.q.split("-") : []) : null,
+  );
   const { phase, reveal, reset } = useFlow(params ? "result" : "form");
 
   useEffect(() => {
     if (phase === "result" && result) {
-      setParams({ n: name.trim() });
+      const query: Record<string, string> = { n: name.trim() };
+      if (answers.some(Boolean)) query.q = answers.join("-");
+      setParams(query);
       rememberValue("name", name);
     }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const complete = Boolean(name.trim()) && brandQuestions.every((_, index) => Boolean(answers[index]));
+
   const submit = () => {
+    if (!complete) return;
     reveal(() => {
-      setResult(compute(name));
+      setResult(compute(name, answers));
       celebrate(["#d4a373", "#f5e6d3", "#fbbf24", "#ffffff"]);
     }, 1450);
   };
@@ -83,6 +148,7 @@ export default function Brand() {
   const restart = () => {
     clearParams();
     reset();
+    setAnswers([]);
     setResult(null);
   };
 
@@ -141,6 +207,7 @@ export default function Brand() {
               {[
                 ["Founder", result.founder],
                 ["Category", result.category.name],
+                ["Audience", result.audience],
                 ["Voice", result.category.voice],
                 ["First drop", result.drop],
               ].map(([label, value]) => (
@@ -168,14 +235,38 @@ export default function Brand() {
             </div>
           </div>
         </div>
+        <AnswerLogic
+          receipts={result.receipts}
+          accent={accent}
+          title="why this brand"
+          note="Your answers set the category, audience and distribution. The rest is founding-year mystique."
+        />
       </ResultStage>
     );
   }
 
   return (
-    <FormPanel accent={accent} title="Your name, but luxury" subtitle="Every name deserves a founding year, a waitlist and an unreasonable price tag.">
-      <SoloForm accent={accent} cta="Found my brand" disabled={!name.trim()} onSubmit={submit}>
+    <FormPanel accent={accent} title="Your name, but luxury" subtitle="A name, three taste decisions, and a founding year nobody can verify. The waitlist starts now.">
+      <SoloForm accent={accent} cta="Found my brand" disabled={!complete} onSubmit={submit}>
         <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aryan" maxLength={32} />
+        {brandQuestions.map((question, index) => (
+          <ChoiceField
+            key={question.q}
+            label={question.q}
+            value={answers[index] ?? ""}
+            onChange={(value) =>
+              setAnswers((previous) => {
+                const next = [...previous];
+                next[index] = value;
+                return next;
+              })
+            }
+            options={question.options.map((option, optionIndex) => ({
+              value: String(optionIndex),
+              label: option,
+            }))}
+          />
+        ))}
       </SoloForm>
     </FormPanel>
   );

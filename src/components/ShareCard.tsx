@@ -389,3 +389,51 @@ export function CardFooterNote({ children, accent }: { children: ReactNode; acce
     </div>
   );
 }
+
+/** Three tiny facts that make a share card feel like a full reading, not just a number. */
+export function CardFacts({
+  facts,
+  accent,
+}: {
+  facts: Array<{ emoji: string; label: string; value: string }>;
+  accent: string;
+}) {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))`,
+        gap: 12,
+        width: "100%",
+      }}
+    >
+      {facts.map((fact) => (
+        <div
+          key={fact.label}
+          style={{
+            minWidth: 0,
+            padding: "15px 17px",
+            borderRadius: 20,
+            border: `1px solid ${accent}24`,
+            background: `${accent}08`,
+          }}
+        >
+          <div style={{ fontSize: 25, lineHeight: 1 }}>{fact.emoji}</div>
+          <div
+            style={{
+              marginTop: 8,
+              fontSize: 14,
+              lineHeight: 1.2,
+              letterSpacing: "0.16em",
+              textTransform: "uppercase",
+              color: "#17111f80",
+            }}
+          >
+            {fact.label}
+          </div>
+          <div style={{ marginTop: 5, fontSize: 23, lineHeight: 1.05, fontWeight: 700 }}>{fact.value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}

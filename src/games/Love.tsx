@@ -1,10 +1,12 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { CardKicker, CardNames, CardStat, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { CardFacts, CardKicker, CardNames, CardStat, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { RelationshipDetailsView } from "@/components/RelationshipDetails";
 import { FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
-import { Btn, ChoiceField, Field, StatBar } from "@/components/ui";
+import { Btn, ChoiceField, Field } from "@/components/ui";
 import { useCountUp, useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
+import { buildRelationshipDetails } from "@/lib/relationship";
 import { intBetween, makeRng, pickN, vibeScore } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
@@ -86,6 +88,7 @@ function compute(a: string, b: string, ageA = "", ageB = "", genderA = "", gende
     aAge,
     bAge,
     receipt: pickN(rng, receipts, 3),
+    details: buildRelationshipDetails(seed, "love", score),
   };
 }
 
@@ -160,10 +163,19 @@ export default function Love() {
             <CardStat value={result.score} suffix="%" accent={accent} />
             <CardNames left={a} right={b} accent={accent} />
             <CardSub>
-              {prettyGender(genderA) || "not saying"} + {prettyGender(genderB) || "not saying"} · {result.read}
+              {result.details.traits[0].emoji} {result.details.traits[0].title} +{" "}
+              {result.details.traits[1].emoji} {result.details.traits[1].title}
             </CardSub>
             <CardTitle size={62}>{result.title}</CardTitle>
             <CardSticker accent={accent}>{result.tag}</CardSticker>
+            <CardFacts
+              accent={accent}
+              facts={[
+                { emoji: "🎨", label: "lucky color", value: result.details.luckyColor.name },
+                { emoji: result.details.spiritAnimal.emoji, label: "spirit animal", value: result.details.spiritAnimal.name },
+                { emoji: result.details.luckyDay.emoji, label: "lucky day", value: result.details.luckyDay.name },
+              ]}
+            />
           </ShareCard>
         }
       >
@@ -180,10 +192,15 @@ export default function Love() {
           <p className="mt-2 text-[11px] text-ink/70">
             {result.aAge} · {prettyGender(genderA) || "not saying"} + {result.bAge} · {prettyGender(genderB) || "not saying"}
           </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <StatBar label="Chemistry" value={result.chemistry} accent={accent} />
-            <StatBar label="Chaos" value={result.chaos} accent={accent} />
-            <StatBar label="Longevity" value={result.longevity} accent={accent} />
+          <div className="mt-4 flex flex-wrap gap-2">
+            {result.details.traits.map((trait) => (
+              <span
+                key={trait.title}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-ink/[0.04] px-3 py-1.5 text-[11px] text-ink/75"
+              >
+                <span aria-hidden>{trait.emoji}</span> {trait.title}
+              </span>
+            ))}
           </div>
           <div className="mt-5 rounded-2xl border border-ink/12 bg-brand-3/40 px-4 py-3 text-[12.5px] leading-relaxed text-ink/75">
             <span className="font-semibold text-ink">the read:</span> {result.read}
@@ -200,6 +217,7 @@ export default function Love() {
             </ul>
           </div>
         </div>
+        <RelationshipDetailsView details={result.details} accent={accent} people={[a, b]} />
         <p className="mt-4 text-center text-[11px] leading-relaxed text-ink/70">
           Send this link to {b.trim() || "them"} and watch the read receipt do its thing.
         </p>

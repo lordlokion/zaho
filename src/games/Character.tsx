@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Avatar } from "@/components/Avatar";
 import { CardKicker, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { AnswerLogic } from "@/components/details";
 import { FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { Btn, Dots, StatBar } from "@/components/ui";
@@ -172,6 +173,33 @@ const questions: Question<CharId>[] = [
       { label: "Take the throne and redecorate", scores: { sable: 2, luma: 1 } },
     ],
   },
+  {
+    q: "Your phone wallpaper?",
+    options: [
+      { label: "A starry sky, slightly edited", scores: { nova: 2, luma: 1 } },
+      { label: "A photo of my people", scores: { tofu: 2, mira: 1 } },
+      { label: "Black. Just black.", scores: { kaito: 2, sable: 1 } },
+      { label: "A cursed meme I refuse to change", scores: { pip: 2, luma: 1 } },
+    ],
+  },
+  {
+    q: "The plan goes wrong. You…",
+    options: [
+      { label: "Improvise, loudly", scores: { mira: 2, pip: 1 } },
+      { label: "Go quiet and fix it alone", scores: { kaito: 2, onyx: 1 } },
+      { label: "Protect the group first", scores: { tofu: 2, nova: 1 } },
+      { label: "Use it. This is the plot now.", scores: { sable: 2, luma: 1 } },
+    ],
+  },
+  {
+    q: "Pick a secret.",
+    options: [
+      { label: "I remember every version of this room", scores: { nova: 2, onyx: 1 } },
+      { label: "I've been in disguise this whole time", scores: { sable: 2, pip: 1 } },
+      { label: "I can hear what you're thinking. It's loud.", scores: { luma: 2, onyx: 1 } },
+      { label: "I'm not actually the villain", scores: { kaito: 2, tofu: 1 } },
+    ],
+  },
 ];
 
 type Result = ReturnType<typeof compute>;
@@ -180,6 +208,20 @@ function compute(answers: number[]) {
   const seed = answers.join("-") + "|character";
   const { winner, scores, total } = tally(questions, answers, seed);
   const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const receipts = questions.flatMap((question, index) => {
+    const option = question.options[answers[index]];
+    if (!option) return [];
+    return [
+      {
+        question: question.q,
+        answer: option.label,
+        points: Object.entries(option.scores).map(([id, value]) => ({
+          label: characters[id as CharId].role.replace("The ", ""),
+          value: value ?? 0,
+        })),
+      },
+    ];
+  });
   return {
     id: winner,
     meta: characters[winner],
@@ -188,6 +230,7 @@ function compute(answers: number[]) {
       value: pct(value, total),
     })),
     match: 84 + ((scores[winner] ?? 0) % 15),
+    receipts,
   };
 }
 
@@ -200,7 +243,7 @@ export default function Character() {
   useEffect(() => {
     if (!params?.p) return;
     const parsed = params.p.split("-").map(Number);
-    if (parsed.length === questions.length && parsed.every((n) => n >= 0 && n < 4)) {
+    if (parsed.length > 0 && parsed.length <= questions.length && parsed.every((n) => n >= 0 && n < 4)) {
       setAnswers(parsed);
       setResult(compute(parsed));
     }
@@ -298,6 +341,11 @@ export default function Character() {
             </p>
           </div>
         </div>
+        <AnswerLogic
+          receipts={result.receipts}
+          accent={accent}
+          note="Your character was cast from every scene, not one vibe. Here is the exact audition tape."
+        />
       </ResultStage>
     );
   }

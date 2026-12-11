@@ -146,7 +146,7 @@ export function ChoiceField({
               aria-pressed={active}
               onClick={() => onChange(option.value)}
               className={cx(
-                "h-11 rounded-xl border px-3 text-[12px] font-medium transition",
+                "min-h-11 rounded-xl border px-3 py-2.5 text-[12px] font-medium leading-snug transition",
                 active
                   ? "border-ink bg-ink text-paper shadow-[3px_3px_0_#17111f26]"
                   : "border-ink/15 bg-card text-ink/65 hover:border-ink/35 hover:text-ink",

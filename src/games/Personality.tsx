@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CardKicker, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { AnswerLogic } from "@/components/details";
 import { FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { Btn, Dots, StatBar } from "@/components/ui";
@@ -139,6 +140,33 @@ const questions: Question<ArchId>[] = [
       { label: "Screenshots I will never look at again", scores: { golden: 2, introvert: 1 } },
     ],
   },
+  {
+    q: "Your camera roll is mostly…",
+    options: [
+      { label: "Screenshots of conversations I overanalyse later", scores: { overthinker: 2, therapist: 1 } },
+      { label: "Memes I will absolutely never send", scores: { sunshine: 2, golden: 1 } },
+      { label: "Sky, coffee, and one selfie that ate", scores: { main: 2, romantic: 1 } },
+      { label: "Photos of people I love being happy", scores: { golden: 2, therapist: 1 } },
+    ],
+  },
+  {
+    q: "How do you apologise?",
+    options: [
+      { label: "A long paragraph with timestamps and footnotes", scores: { overthinker: 2, therapist: 1 } },
+      { label: "A meme, a snack, and zero direct eye contact", scores: { sunshine: 2, golden: 1 } },
+      { label: "I arrive with a plan and skip the apology", scores: { main: 2, menace: 1 } },
+      { label: "I disappear for two days and hope it blows over", scores: { introvert: 2, romantic: 1 } },
+    ],
+  },
+  {
+    q: "Your ideal Saturday has…",
+    options: [
+      { label: "A plan, a playlist and one outfit change", scores: { main: 2, romantic: 1 } },
+      { label: "No plans and my phone on silent", scores: { introvert: 2, overthinker: 1 } },
+      { label: "Six people, one kitchen, too much food", scores: { golden: 2, sunshine: 1 } },
+      { label: "A mystery, a group chat and mild chaos", scores: { menace: 2, sunshine: 1 } },
+    ],
+  },
 ];
 
 type Result = ReturnType<typeof compute>;
@@ -150,6 +178,19 @@ function compute(answers: number[]) {
   const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
   const runnerUp = archetypes[(sorted[1]?.[0] ?? "sunshine") as ArchId];
   const pctValue = 62 + Math.round(rng() * 33);
+  const receipts = questions.flatMap((question, index) => {
+    const option = question.options[answers[index]];
+    if (!option) return [];
+    return [
+      {
+        question: question.q,
+        answer: option.label,
+        points: Object.entries(option.scores)
+          .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+          .map(([id, value]) => ({ label: archetypes[id as ArchId].title, value: value ?? 0 })),
+      },
+    ];
+  });
   return {
     id: winner,
     meta: archetypes[winner],
@@ -159,6 +200,7 @@ function compute(answers: number[]) {
       label: archetypes[id as ArchId].title.split(" ").slice(-1)[0],
       value: pct(value, total),
     })),
+    receipts,
   };
 }
 
@@ -171,7 +213,7 @@ export default function Personality() {
   useEffect(() => {
     if (!params?.p) return;
     const parsed = params.p.split("-").map(Number);
-    if (parsed.length === questions.length && parsed.every((n) => n >= 0 && n < 4)) {
+    if (parsed.length > 0 && parsed.length <= questions.length && parsed.every((n) => n >= 0 && n < 4)) {
       setAnswers(parsed);
       setResult(compute(parsed));
     }
@@ -260,6 +302,11 @@ export default function Personality() {
             </div>
           </div>
         </div>
+        <AnswerLogic
+          receipts={result.receipts}
+          accent={accent}
+          note="The result is not a vibe check. It is a weighted tally of every choice, including the ones you almost didn't make."
+        />
       </ResultStage>
     );
   }

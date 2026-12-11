@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { CardKicker, CardNames, CardStat, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { CardFacts, CardKicker, CardNames, CardStat, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { RelationshipDetailsView } from "@/components/RelationshipDetails";
 import { FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { Btn, ChoiceField, Field } from "@/components/ui";
 import { useCountUp, useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
+import { buildRelationshipDetails } from "@/lib/relationship";
 import { intBetween, makeRng, pick, pickN, vibeScore } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
@@ -92,6 +94,7 @@ function compute(a: string, b: string, met = "", ageA = "", ageB = "", genderA =
           : genderA === genderB
             ? "Matching energy, matching chaos, matching search history."
             : "A balanced friendship: one of you has the braincell at all times.",
+    details: buildRelationshipDetails(seed, "friend", score),
   };
 }
 
@@ -167,9 +170,20 @@ export default function BestFriend() {
             <CardKicker accent={accent}>friendship level · {result.aAge} &amp; {result.bAge}</CardKicker>
             <CardStat value={result.score} suffix="%" accent={accent} />
             <CardNames left={a} right={b} accent={accent} />
-            <CardSub>{prettyGender(genderA) || "not saying"} + {prettyGender(genderB) || "not saying"} · {result.read}</CardSub>
+            <CardSub>
+              {result.details.traits[0].emoji} {result.details.traits[0].title} +{" "}
+              {result.details.traits[1].emoji} {result.details.traits[1].title}
+            </CardSub>
             <CardTitle size={58}>{result.tier.title}</CardTitle>
             <CardSticker accent={accent}>{result.tier.tag}</CardSticker>
+            <CardFacts
+              accent={accent}
+              facts={[
+                { emoji: "🎨", label: "lucky color", value: result.details.luckyColor.name },
+                { emoji: result.details.spiritAnimal.emoji, label: "spirit animal", value: result.details.spiritAnimal.name },
+                { emoji: result.details.symbol.emoji, label: "friendship symbol", value: result.details.symbol.name },
+              ]}
+            />
           </ShareCard>
         }
       >
@@ -199,6 +213,7 @@ export default function BestFriend() {
             </ul>
           </div>
         </div>
+        <RelationshipDetailsView details={result.details} accent={accent} people={[a, b]} />
         <p className="mt-4 text-center text-[11px] leading-relaxed text-ink/70">
           The read: {result.read} Send the link and let them defend themselves.
         </p>
