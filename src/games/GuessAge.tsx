@@ -94,7 +94,7 @@ export default function GuessAge() {
       <ResultStage
         accent={accent}
         slug="guess-my-age"
-        againLabel="Play again"
+        restartLabel="Play again"
         caption={`I'm ${real} and the group chat guessed ${low}–${high} 😭 Guess my age on zaho.app`}
         onAgain={reset}
         card={

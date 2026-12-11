@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Btn, Notice } from "@/components/ui";
-import { ArrowRight, Check, Download, Facebook, Instagram, LinkIcon, Share, Whatsapp } from "@/components/icons";
+import { Check, Download, Facebook, Instagram, LinkIcon, Share, Whatsapp } from "@/components/icons";
 import { CARD_HEIGHT, CARD_WIDTH } from "@/components/ShareCard";
 import { cardToBlob, copyText, downloadBlob, shareImage } from "@/lib/share";
 import { markPlayed } from "@/lib/played";
@@ -21,7 +21,7 @@ export function ResultStage({
   onAgain,
   header,
   children,
-  againLabel = "Try yours",
+  restartLabel = "Start over",
 }: {
   card: ReactNode;
   caption: string;
@@ -30,10 +30,11 @@ export function ResultStage({
   onAgain: () => void;
   header?: ReactNode;
   children?: ReactNode;
-  againLabel?: string;
+  restartLabel?: string;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const shareBlobRef = useRef<Blob | null>(null);
   const [scale, setScale] = useState(0.32);
   const [busy, setBusy] = useState<"share" | "save" | "link" | null>(null);
   const [message, setMessage] = useState<{ text: string; good?: boolean } | null>(null);
@@ -54,12 +55,30 @@ export function ResultStage({
   }, [slug]);
 
   const href = shareUrl();
-  const shareText = `${caption}\n\nTry yours → ${href}`;
+  const shareText = `${caption.trim().replace(/\.+$/, "")}\n\nTry yours → ${href}`;
 
-  const makeBlob = useCallback(async () => {
+  const makeBlob = useCallback(async (pixelRatio = 2) => {
     if (!cardRef.current) throw new Error("Card not ready");
-    return cardToBlob(cardRef.current);
+    return cardToBlob(cardRef.current, pixelRatio);
   }, []);
+
+  // Build the share image before the tap. Web Share requires a fresh user
+  // gesture on mobile; awaiting a 1080 × 1350 SVG render first can lose it.
+  useEffect(() => {
+    if (typeof navigator.share !== "function") return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      makeBlob(1)
+        .then((blob) => {
+          if (!cancelled) shareBlobRef.current = blob;
+        })
+        .catch(() => undefined);
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [makeBlob]);
 
   const handleShare = async () => {
     setMessage(null);
@@ -67,14 +86,18 @@ export function ResultStage({
     // of rendering a PNG they cannot send anywhere.
     if (typeof navigator.share !== "function") {
       setMessage({
-        text: "No share sheet in this browser. Use Facebook, Link, or Save below — all three carry the “Try yours” link.",
+        text: window.isSecureContext
+          ? "This browser has no phone share sheet. Open zaho.app on your phone to send the card to Instagram, WhatsApp or any app — or use Save / Link below."
+          : "Native app sharing needs an HTTPS connection. Open the deployed zaho.app on your phone, or use Save / Link below.",
         good: true,
       });
       return;
     }
     setBusy("share");
     try {
-      const blob = await makeBlob();
+      // Use the pre-rendered image so navigator.share still runs inside the
+      // original tap. The first render is a fallback for very fast tappers.
+      const blob = shareBlobRef.current ?? (await makeBlob(1));
       const outcome = await shareImage({
         blob,
         filename: `zaho-${slug}.png`,
@@ -83,16 +106,16 @@ export function ResultStage({
       });
       if (outcome === "unavailable") {
         setMessage({
-          text: "No share sheet in this browser. Save the snapshot or copy the link below — both carry the “Try yours” link.",
+          text: "Your browser refused the share sheet. Save the snapshot for Stories, or copy the link below.",
           good: true,
         });
       } else if (outcome === "shared-link") {
         setMessage({
-          text: "Link shared. Save the snapshot too if the app didn't accept the image.",
+          text: "The app chooser opened with the link. Save the image too if you want to post it to Stories.",
           good: true,
         });
       } else if (outcome === "shared") {
-        setMessage({ text: "Shared. The card and caption both say “Try yours”.", good: true });
+        setMessage({ text: "Shared. The image and link are included.", good: true });
       }
     } catch {
       setMessage({ text: "Could not prepare the image. Use Save image or copy the link instead." });
@@ -105,7 +128,7 @@ export function ResultStage({
     setBusy("save");
     setMessage(null);
     try {
-      const blob = await makeBlob();
+      const blob = await makeBlob(2);
       downloadBlob(blob, `zaho-${slug}.png`);
       setMessage({ text: "Saved as a 1080 × 1350 PNG, ready for stories and posts.", good: true });
     } catch {
@@ -121,7 +144,7 @@ export function ResultStage({
     const ok = await copyText(shareText.replace(/\n\n/g, "\n"));
     setMessage({
       text: ok
-        ? "Copied with the result link and “Try yours”. Paste it anywhere."
+        ? "Copied with the result link. Paste it anywhere."
         : "Copy failed — long-press the address bar instead.",
     });
     setBusy(null);
@@ -167,7 +190,7 @@ export function ResultStage({
         <div className="mx-auto mt-6 flex w-full max-w-[560px] flex-col gap-4 lg:col-span-5 lg:mt-0">
         <Btn variant="accent" size="lg" accent={accent} onClick={handleShare} disabled={busy !== null} className="w-full">
           <Share className="size-4" />
-          {busy === "share" ? "Preparing snapshot…" : "Share result"}
+          {busy === "share" ? "Opening share sheet…" : "Share result"}
         </Btn>
 
         <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:grid-cols-2">
@@ -217,29 +240,18 @@ export function ResultStage({
           </Btn>
         </div>
 
-        <button
-          type="button"
-          onClick={onAgain}
-          className="group flex w-full items-center justify-between gap-3 rounded-2xl border px-6 py-4 text-left transition hover:bg-ink/[0.05]"
-          style={{ borderColor: `${accent}55`, background: `${accent}10` }}
-        >
-          <span className="min-w-0">
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/70">
-              make your own card
-            </span>
-            <span className="display block truncate text-xl" style={{ color: accent }}>
-              {againLabel} →
-            </span>
-          </span>
-          <ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-0.5" style={{ color: accent }} />
-        </button>
-
         <div className="flex items-center justify-between gap-3 px-1">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-ink/65">
             <Instagram className="size-3.5" />
             story + feed ready
           </p>
-          <p className="text-[11px] text-ink/65">caption + “Try yours” link</p>
+          <button
+            type="button"
+            onClick={onAgain}
+            className="text-[11px] font-medium text-ink/65 underline decoration-ink/25 underline-offset-4 transition hover:text-ink"
+          >
+            {restartLabel}
+          </button>
         </div>
 
         {message && <Notice tone={message.good ? "good" : "neutral"}>{message.text}</Notice>}

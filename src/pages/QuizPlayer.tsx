@@ -97,7 +97,7 @@ function Play({ quiz }: { quiz: Quiz }) {
         <ResultStage
           accent={accent}
           slug={slug}
-          againLabel="Take it again"
+          restartLabel="Take it again"
           caption={`I scored ${score}/${total} on ${quiz.n}'s quiz on zaho.app ${badge}. Can you beat me?`}
           onAgain={replay}
           card={

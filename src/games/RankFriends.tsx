@@ -110,7 +110,7 @@ export default function RankFriends() {
       <ResultStage
         accent={accent}
         slug="rank-friends"
-        againLabel="Change friends"
+        restartLabel="Change friends"
         caption={`The official friend ranking 🏆 ${result.map((r, i) => `${i + 1}. ${r.name} (${r.title})`).join(" · ")}`}
         onAgain={restart}
         card={
