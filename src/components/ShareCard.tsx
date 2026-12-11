@@ -1,4 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import qrcode from "qrcode-generator";
+import { URL_CHANGE_EVENT, shareUrl } from "@/lib/url";
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
@@ -163,7 +165,7 @@ export function ShareCard({
           top: 168,
           left: 78,
           right: 78,
-          bottom: 154,
+          bottom: 240,
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -179,41 +181,305 @@ export function ShareCard({
           position: "absolute",
           left: 78,
           right: 78,
-          bottom: 54,
+          bottom: 44,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: 24,
           paddingTop: 26,
           borderTop: tone === "paper" ? "1px solid #17111f1f" : "1px solid #ffffff14",
-          fontSize: 19,
           letterSpacing: "0.02em",
           color: soft,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "11px 22px",
-              borderRadius: 999,
-              background: tone === "paper" ? "#17111f" : accent,
-              color: tone === "paper" ? "#fbf5e8" : "#0a0810",
-              fontWeight: 800,
-              fontSize: 22,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              lineHeight: 1,
-            }}
-          >
-            Try yours <span style={{ fontSize: 22, lineHeight: 0.8 }}>→</span>
-          </span>
-          <span style={{ color: tone === "paper" ? "#17111f" : "#f7f2e9e6", fontWeight: 700, fontSize: 28 }}>
-            zaho.app/g/{slug}
-          </span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "11px 22px",
+                borderRadius: 999,
+                background: tone === "paper" ? "#17111f" : accent,
+                color: tone === "paper" ? "#fbf5e8" : "#0a0810",
+                fontWeight: 800,
+                fontSize: 22,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                lineHeight: 1,
+                whiteSpace: "nowrap",
+              }}
+            >
+              Try yours <span style={{ fontSize: 22, lineHeight: 0.8 }}>→</span>
+            </span>
+            <span style={{ color: tone === "paper" ? "#17111f" : "#f7f2e9e6", fontWeight: 700, fontSize: 28, whiteSpace: "nowrap" }}>
+              zaho.app/g/{slug}
+            </span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, letterSpacing: "0.14em", textTransform: "uppercase" }}>
+            <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 99, background: accent }} />
+            scan for your result
+          </div>
         </div>
-        <span style={{ fontSize: 17 }}>made for the group chat</span>
+        <QrCode value={shareUrl()} size={190} />
+      </div>
+    </div>
+  );
+}
+
+function QrCode({ value, size = 190 }: { value: string; size?: number }) {
+  const [href, setHref] = useState(value);
+
+  useEffect(() => {
+    const sync = () => setHref(shareUrl());
+    const timer = window.setTimeout(sync, 0);
+    window.addEventListener("popstate", sync);
+    window.addEventListener(URL_CHANGE_EVENT, sync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener(URL_CHANGE_EVENT, sync);
+    };
+  }, [value]);
+
+  const qr = useMemo(() => {
+    for (const level of ["M", "L"] as const) {
+      try {
+        const code = qrcode(0, level);
+        code.addData(href);
+        code.make();
+        return code;
+      } catch {
+        // A maximum-length quiz link can overflow even a version-40 QR.
+        // Try the lower error-correction level before giving up.
+      }
+    }
+    return null;
+  }, [href]);
+
+  const path = useMemo(() => {
+    if (!qr) return "";
+    const count = qr.getModuleCount();
+    let d = "";
+    for (let row = 0; row < count; row += 1) {
+      for (let col = 0; col < count; col += 1) {
+        if (qr.isDark(row, col)) d += `M${col} ${row}h1v1h-1z`;
+      }
+    }
+    return d;
+  }, [qr]);
+
+  if (!qr) {
+    return (
+      <div
+        data-qr-value={href}
+        style={{
+          width: size,
+          height: size,
+          flexShrink: 0,
+          display: "grid",
+          placeItems: "center",
+          padding: 14,
+          borderRadius: 16,
+          border: "1px solid #17111f24",
+          background: "#fffaf1",
+          boxSizing: "border-box",
+          textAlign: "center",
+          fontSize: 14,
+          lineHeight: 1.35,
+          color: "#17111f99",
+        }}
+      >
+        QR too dense — use the link
+      </div>
+    );
+  }
+
+  const count = qr.getModuleCount();
+  return (
+    <div
+      data-qr-value={href}
+      style={{
+        width: size,
+        height: size,
+        flexShrink: 0,
+        padding: 12,
+        borderRadius: 16,
+        border: "1px solid #17111f24",
+        background: "#fffaf1",
+        boxSizing: "border-box",
+      }}
+    >
+      <svg viewBox={`0 0 ${count} ${count}`} width="100%" height="100%" role="img" aria-label="QR code for this result" shapeRendering="crispEdges">
+        <rect width={count} height={count} fill="#fffaf1" />
+        <path d={path} fill="#17111f" />
+      </svg>
+    </div>
+  );
+}
+
+export const STORY_WIDTH = 1080;
+export const STORY_HEIGHT = 1920;
+
+export function StoryFrame({
+  accent,
+  slug,
+  children,
+}: {
+  accent: string;
+  slug: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: STORY_WIDTH,
+        height: STORY_HEIGHT,
+        overflow: "hidden",
+        backgroundColor: "#fbf5e8",
+        backgroundImage: `radial-gradient(80% 42% at 14% -8%, ${accent}42 0%, transparent 62%),
+          radial-gradient(62% 34% at 96% 10%, ${accent}2b 0%, transparent 66%),
+          radial-gradient(90% 46% at 50% 112%, ${accent}30 0%, transparent 64%),
+          linear-gradient(158deg, #fffaf1 0%, #fbf5e8 52%, #f4ecdc 100%)`,
+        fontFamily: "var(--font-sans)",
+        color: "#17111f",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.45,
+          backgroundImage:
+            "linear-gradient(to right, #17111f0a 1px, transparent 1px), linear-gradient(to bottom, #17111f0a 1px, transparent 1px)",
+          backgroundSize: "72px 72px",
+          maskImage: "radial-gradient(120% 80% at 50% 10%, black 20%, transparent 80%)",
+          WebkitMaskImage: "radial-gradient(120% 80% at 50% 10%, black 20%, transparent 80%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: 28,
+          left: 72,
+          right: 72,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-end",
+        }}
+      >
+        <div
+          style={{
+            padding: "10px 18px",
+            borderRadius: 999,
+            border: "1px solid #17111f26",
+            background: "#17111f0a",
+            fontSize: 18,
+            letterSpacing: "0.14em",
+            color: "#17111fb3",
+          }}
+        >
+          STORY EDITION · 9:16
+        </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          top: 96,
+          left: 0,
+          right: 0,
+          display: "flex",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            width: CARD_WIDTH,
+            height: CARD_HEIGHT,
+            overflow: "hidden",
+            borderRadius: 44,
+            border: "1px solid #17111f18",
+            boxShadow: "0 46px 140px -36px rgba(23, 17, 31, 0.4)",
+          }}
+        >
+          {children}
+        </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          top: 1520,
+          left: 72,
+          right: 72,
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            fontFamily: "var(--font-display)",
+            fontWeight: 700,
+            fontSize: 58,
+            lineHeight: 1.02,
+            letterSpacing: "-0.025em",
+            color: "#17111f",
+          }}
+        >
+          screenshot this.
+          <br />
+          send it. start chaos.
+        </div>
+        <div
+          style={{
+            marginTop: 22,
+            fontSize: 22,
+            lineHeight: 1.35,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: "#17111f99",
+          }}
+        >
+          made for the group chat · no signup · no server
+        </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: 72,
+          right: 72,
+          bottom: 64,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingTop: 24,
+          borderTop: "1px solid #17111f1f",
+          fontSize: 20,
+          color: "#17111f99",
+        }}
+      >
+        <span style={{ fontWeight: 700, color: "#17111f" }}>zaho.app/g/{slug}</span>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "11px 22px",
+            borderRadius: 999,
+            background: "#17111f",
+            color: "#fbf5e8",
+            fontWeight: 800,
+            fontSize: 20,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            lineHeight: 1,
+          }}
+        >
+          share this card <span style={{ lineHeight: 0.8 }}>→</span>
+        </span>
       </div>
     </div>
   );

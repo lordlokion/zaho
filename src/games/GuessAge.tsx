@@ -5,8 +5,9 @@ import { FormPanel } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { Btn, Field } from "@/components/ui";
 import { celebrate } from "@/lib/celebrate";
+import { useMountParams } from "@/lib/flow";
 import { titleCase } from "@/lib/seed";
-import { clearParams } from "@/lib/url";
+import { clearParams, setParams } from "@/lib/url";
 
 const accent = "#0E7490";
 
@@ -15,12 +16,27 @@ type Stage = "setup" | "handoff" | "guess" | "reveal" | "result";
 type Guess = { value: number; diff: number };
 
 export default function GuessAge() {
-  const [stage, setStage] = useState<Stage>("setup");
-  const [name, setName] = useState("");
-  const [age, setAge] = useState("");
+  const params = useMountParams(["n", "age"], ["g"]);
+  const sharedAge = Number(params?.age);
+  const sharedGuesses = (params?.g ?? "")
+    .split(",")
+    .map(Number)
+    .filter((value) => Number.isFinite(value) && value >= 1 && value <= 120);
+  const sharedResult =
+    Boolean(params?.n?.trim()) &&
+    Number.isFinite(sharedAge) &&
+    sharedAge >= 10 &&
+    sharedAge <= 99 &&
+    sharedGuesses.length > 0;
+
+  const [stage, setStage] = useState<Stage>(sharedResult ? "result" : "setup");
+  const [name, setName] = useState(() => params?.n ?? "");
+  const [age, setAge] = useState(() => params?.age ?? "");
   const [photo, setPhoto] = useState("");
   const [guess, setGuess] = useState("");
-  const [guesses, setGuesses] = useState<Guess[]>([]);
+  const [guesses, setGuesses] = useState<Guess[]>(() =>
+    sharedResult ? sharedGuesses.map((value) => ({ value, diff: value - sharedAge })) : [],
+  );
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -58,12 +74,17 @@ export default function GuessAge() {
   };
 
   const finish = () => {
-    clearParams();
+    setParams({
+      n: name.trim(),
+      age: String(real),
+      g: guesses.map((g) => g.value).join(","),
+    });
     setStage("result");
     celebrate(["#fb7185", "#f0abfc", "#fde68a"]);
   };
 
   const reset = () => {
+    clearParams();
     setStage("setup");
     setGuesses([]);
     setGuess("");
@@ -154,7 +175,8 @@ export default function GuessAge() {
             </ul>
           )}
           <p className="mt-3 text-[11px] leading-relaxed text-ink/70">
-            Photos and guesses stay on this device. Nothing is uploaded, and the card is the only thing that leaves.
+            Photos stay on this device. The result link carries the age and guesses so the card reopens exactly.
+            Nothing is uploaded to a server.
           </p>
         </div>
       </ResultStage>

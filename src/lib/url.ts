@@ -12,17 +12,21 @@ export function readParams(keys: string[]): Record<string, string> | null {
   return out;
 }
 
+export const URL_CHANGE_EVENT = "zaho:urlchange";
+
 export function setParams(values: Record<string, string>) {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams(window.location.search);
   for (const [k, v] of Object.entries(values)) params.set(k, v);
   const url = `${window.location.pathname}?${params.toString()}`;
   window.history.replaceState({}, "", url);
+  window.dispatchEvent(new Event(URL_CHANGE_EVENT));
 }
 
 export function clearParams() {
   if (typeof window === "undefined") return;
   window.history.replaceState({}, "", window.location.pathname);
+  window.dispatchEvent(new Event(URL_CHANGE_EVENT));
 }
 
 export function shareUrl(path?: string): string {

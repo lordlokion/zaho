@@ -8,14 +8,14 @@ export type ShareOutcome =
   | "copied"
   | "unavailable";
 
-export async function cardToBlob(node: HTMLElement, pixelRatio = 2): Promise<Blob> {
+export async function cardToBlob(node: HTMLElement, pixelRatio = 2, width = 1080, height = 1350): Promise<Blob> {
   await document.fonts.ready.catch(() => undefined);
   const options = {
     pixelRatio,
     cacheBust: true,
     backgroundColor: "#fbf5e8",
-    width: 1080,
-    height: 1350,
+    width,
+    height,
     style: { transform: "none" },
   };
   let blob = await toBlob(node, options);

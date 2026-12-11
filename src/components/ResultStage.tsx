@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { motion } from "motion/react";
 import { Btn, Notice } from "@/components/ui";
 import { Check, Download, Facebook, Instagram, LinkIcon, Share, Whatsapp } from "@/components/icons";
-import { CARD_HEIGHT, CARD_WIDTH } from "@/components/ShareCard";
+import { CARD_HEIGHT, CARD_WIDTH, STORY_HEIGHT, STORY_WIDTH, StoryFrame } from "@/components/ShareCard";
 import { cardToBlob, copyText, downloadBlob, shareImage } from "@/lib/share";
 import { markPlayed } from "@/lib/played";
 import { bumpStreak } from "@/lib/streak";
@@ -36,17 +36,26 @@ export function ResultStage({
   const cardRef = useRef<HTMLDivElement>(null);
   const shareBlobRef = useRef<Blob | null>(null);
   const [scale, setScale] = useState(0.32);
+  const [format, setFormat] = useState<"feed" | "story">("feed");
+  const [canNativeShare, setCanNativeShare] = useState<boolean | null>(null);
   const [busy, setBusy] = useState<"share" | "save" | "link" | null>(null);
   const [message, setMessage] = useState<{ text: string; good?: boolean } | null>(null);
+  const canvasWidth = format === "story" ? STORY_WIDTH : CARD_WIDTH;
+  const canvasHeight = format === "story" ? STORY_HEIGHT : CARD_HEIGHT;
+  const formatLabel = format === "story" ? "9:16 story" : "4:5 feed";
 
   useLayoutEffect(() => {
     const el = frameRef.current;
     if (!el) return;
-    const measure = () => setScale(Math.min(1, el.clientWidth / CARD_WIDTH));
+    const measure = () => setScale(Math.min(1, el.clientWidth / canvasWidth));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
+  }, [canvasWidth]);
+
+  useEffect(() => {
+    setCanNativeShare(typeof navigator.share === "function" && window.isSecureContext);
   }, []);
 
   useEffect(() => {
@@ -59,13 +68,14 @@ export function ResultStage({
 
   const makeBlob = useCallback(async (pixelRatio = 2) => {
     if (!cardRef.current) throw new Error("Card not ready");
-    return cardToBlob(cardRef.current, pixelRatio);
-  }, []);
+    return cardToBlob(cardRef.current, pixelRatio, canvasWidth, canvasHeight);
+  }, [canvasHeight, canvasWidth]);
 
   // Build the share image before the tap. Web Share requires a fresh user
-  // gesture on mobile; awaiting a 1080 × 1350 SVG render first can lose it.
+  // gesture on mobile; awaiting a full-size SVG render first can lose it.
   useEffect(() => {
-    if (typeof navigator.share !== "function") return;
+    shareBlobRef.current = null;
+    if (typeof navigator.share !== "function" || !window.isSecureContext) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       makeBlob(1)
@@ -84,7 +94,7 @@ export function ResultStage({
     setMessage(null);
     // Most desktops have no share sheet: point at the visible options instead
     // of rendering a PNG they cannot send anywhere.
-    if (typeof navigator.share !== "function") {
+    if (typeof navigator.share !== "function" || !window.isSecureContext) {
       setMessage({
         text: window.isSecureContext
           ? "This browser has no phone share sheet. Open zaho.app on your phone to send the card to Instagram, WhatsApp or any app — or use Save / Link below."
@@ -100,7 +110,7 @@ export function ResultStage({
       const blob = shareBlobRef.current ?? (await makeBlob(1));
       const outcome = await shareImage({
         blob,
-        filename: `zaho-${slug}.png`,
+        filename: `zaho-${slug}-${format}.png`,
         text: shareText,
         url: href,
       });
@@ -129,8 +139,8 @@ export function ResultStage({
     setMessage(null);
     try {
       const blob = await makeBlob(2);
-      downloadBlob(blob, `zaho-${slug}.png`);
-      setMessage({ text: "Saved as a 1080 × 1350 PNG, ready for stories and posts.", good: true });
+      downloadBlob(blob, `zaho-${slug}-${format}.png`);
+      setMessage({ text: `Saved as a ${canvasWidth} × ${canvasHeight} ${formatLabel} PNG, ready to post.`, good: true });
     } catch {
       setMessage({ text: "Could not save the image. Try a different browser?" });
     } finally {
@@ -167,22 +177,50 @@ export function ResultStage({
       {header}
 
       <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
-        <div ref={frameRef} className="relative mx-auto w-full max-w-[560px] lg:col-span-7 lg:max-w-[380px]">
-          <div
-            className="relative overflow-hidden rounded-3xl border border-ink/12 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
-            style={{ height: CARD_HEIGHT * scale, background: "var(--color-paper)" }}
-          >
+        <div className="mx-auto w-full max-w-[560px] lg:col-span-7 lg:max-w-[380px]">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/60">card preview</p>
+            <div className="inline-flex rounded-full border border-ink/12 bg-card/60 p-1" role="group" aria-label="Card format">
+              {(["feed", "story"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setFormat(value)}
+                  aria-pressed={format === value}
+                  className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition ${
+                    format === value ? "bg-ink text-paper" : "text-ink/60 hover:text-ink"
+                  }`}
+                >
+                  {value === "feed" ? "Feed 4:5" : "Story 9:16"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div ref={frameRef} className="relative w-full">
             <div
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: CARD_WIDTH,
-                transform: `scale(${scale})`,
-                transformOrigin: "top left",
-              }}
+              className="relative overflow-hidden rounded-3xl border border-ink/12 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
+              style={{ height: canvasHeight * scale, background: "var(--color-paper)" }}
             >
-              <div ref={cardRef}>{card}</div>
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: canvasWidth,
+                  transform: `scale(${scale})`,
+                  transformOrigin: "top left",
+                }}
+              >
+                <div ref={cardRef}>
+                  {format === "story" ? (
+                    <StoryFrame accent={accent} slug={slug}>
+                      {card}
+                    </StoryFrame>
+                  ) : (
+                    card
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -239,6 +277,14 @@ export function ResultStage({
             <span className="text-[10px] font-medium tracking-wide text-ink/65">WhatsApp</span>
           </Btn>
         </div>
+
+        {canNativeShare === false && (
+          <p className="px-1 text-[10.5px] leading-relaxed text-ink/55">
+            {window.isSecureContext
+              ? "No app share sheet in this browser — Save the image or copy the link below."
+              : "App sharing needs HTTPS on this device. Save the image or copy the link below."}
+          </p>
+        )}
 
         <div className="flex items-center justify-between gap-3 px-1">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-ink/65">
