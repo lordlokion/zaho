@@ -1,0 +1,169 @@
+import { useEffect, useState } from "react";
+import { CardKicker, CardNames, CardRows, CardStat, CardSticker, CardTitle, ShareCard } from "@/components/ShareCard";
+import { DuoForm, FormPanel, Scanning } from "@/components/forms";
+import { ResultStage } from "@/components/ResultStage";
+import { useCountUp, useFlow, useMountParams } from "@/lib/flow";
+import { celebrate } from "@/lib/celebrate";
+import { intBetween, key, makeRng, pick, pickN, vibeScore } from "@/lib/seed";
+import { clearParams, setParams } from "@/lib/url";
+import { recallValue, rememberValue } from "@/lib/played";
+
+const accent = "#fb923c";
+
+const crimes = [
+  "stealing your fries when you look away",
+  "replying 'haha' to a whole paragraph",
+  "borrowing a charger and never returning it",
+  "saying 'we should hang out' and never scheduling it",
+  "eating your leftovers and calling it 'a bite'",
+  "laughing at your most embarrassing moment",
+  "using your Netflix profile and messing up your list",
+  "sending screenshots of your texts to the group chat",
+  "claiming they 'found' your hoodie",
+  "rating your outfit with a single emoji",
+];
+
+const evidence = [
+  "3 suspiciously well-timed 'hey' texts",
+  "a shared food order with a suspicious extra item",
+  "one unexplained screenshot in the group chat",
+  "a hoodie last seen in their possession",
+  "the same playlist, same week",
+  "a read receipt from 11:58pm",
+  "an inside joke about you that you don't know",
+  "a 'no worries' that clearly had worries",
+];
+
+const verdicts = [
+  { min: 92, title: "Certified frenemy", tag: "trust no one" },
+  { min: 82, title: "Friendly fire", tag: "keep your fries close" },
+  { min: 72, title: "Food-motivated threat", tag: "watch the leftovers" },
+  { min: 60, title: "Situationship of suspicion", tag: "it's giving enemies" },
+  { min: 0, title: "Low-key ally, allegedly", tag: "still watching you" },
+];
+
+type EnemyResult = ReturnType<typeof compute>;
+
+function compute(a: string, b: string) {
+  const seed = key(a, b) + "|enemy";
+  const rng = makeRng(seed);
+  const threat = vibeScore(seed, 44, 99);
+  const verdict = verdicts.find((v) => threat >= v.min) ?? verdicts[verdicts.length - 1];
+  return {
+    threat,
+    ...verdict,
+    crime: pick(rng, crimes),
+    evidence: pickN(rng, evidence, 3),
+    distance: (threat / 22).toFixed(1),
+    since: intBetween(rng, 2016, 2025),
+  };
+}
+
+export default function SecretEnemy() {
+  const params = useMountParams(["a", "b"]);
+  const [a, setA] = useState(() => params?.a ?? recallValue("name"));
+  const [b, setB] = useState(() => params?.b ?? recallValue("friend"));
+  const [result, setResult] = useState<EnemyResult | null>(params ? compute(params.a, params.b) : null);
+  const { phase, reveal, reset } = useFlow(params ? "result" : "form");
+  const shown = useCountUp(result?.threat ?? 0);
+
+  useEffect(() => {
+    if (phase === "result" && result) {
+      setParams({ a: a.trim(), b: b.trim() });
+      rememberValue("name", a);
+      rememberValue("friend", b);
+    }
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const submit = () => {
+    reveal(() => {
+      setResult(compute(a, b));
+      celebrate(["#fb923c", "#f97316", "#facc15", "#fca5a5"]);
+    });
+  };
+
+  const restart = () => {
+    clearParams();
+    reset();
+    setResult(null);
+  };
+
+  if (phase === "loading") {
+    return (
+      <Scanning
+        accent={accent}
+        lines={[
+          "Reviewing suspicious fry incidents…",
+          "Checking who borrowed what…",
+          "Reading the group chat sideways…",
+          "Calculating distance to your leftovers…",
+        ]}
+      />
+    );
+  }
+
+  if (phase === "result" && result) {
+    return (
+      <ResultStage
+        accent={accent}
+        slug="secret-enemy"
+        caption={`${a} + ${b}: ${result.threat}% chance of stealing each other's food 😭 Threat: ${result.title}.`}
+        onAgain={restart}
+        card={
+          <ShareCard accent={accent} emoji="😭" index={4} slug="secret-enemy">
+            <CardKicker accent={accent}>secret enemy report</CardKicker>
+            <CardStat value={result.threat} suffix="%" accent={accent} />
+            <CardNames left={a} right={b} accent={accent} />
+            <CardTitle size={46}>{result.crime}.</CardTitle>
+            <CardSticker accent={accent}>threat level: {result.title.toLowerCase()}</CardSticker>
+          </ShareCard>
+        }
+      >
+        <div className="mt-8 rounded-3xl border border-orange-400/15 bg-orange-400/[0.04] p-5">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-orange-200/50">case file</p>
+            <span className="rounded-full border border-orange-400/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-orange-200/60">
+              since {result.since}
+            </span>
+          </div>
+          <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_1.1fr]">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-cream/30">Primary offence</p>
+              <p className="mt-1.5 text-[15px] font-medium leading-snug text-cream/85">{result.crime}</p>
+              <p className="mt-4 text-[10px] uppercase tracking-[0.18em] text-cream/30">Threat level</p>
+              <p className="display mt-1 text-4xl text-orange-300">{shown}%</p>
+              <p className="mt-3 text-[11.5px] text-cream/40">Recommended distance: {result.distance} km</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-cream/30">Evidence log</p>
+              <div className="mt-2.5">
+                <CardRows rows={result.evidence.map((e) => ({ label: "•", value: e }))} accent={accent} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <p className="mt-4 text-center text-[12px] text-cream/35">
+          This is a joke. Probably. Don't send it to the group chat if the group chat is the problem.
+        </p>
+      </ResultStage>
+    );
+  }
+
+  return (
+    <FormPanel accent={accent} title="Open an enemy investigation" subtitle="Two names. One threat report. The fries know what happened.">
+      <DuoForm
+        a={a}
+        b={b}
+        setA={setA}
+        setB={setB}
+        labelA="Your name"
+        labelB="The suspect"
+        placeholderA="e.g. Aditi"
+        placeholderB="e.g. Rahul"
+        accent={accent}
+        cta="Run the investigation"
+        onSubmit={submit}
+      />
+    </FormPanel>
+  );
+}
