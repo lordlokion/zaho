@@ -61,13 +61,13 @@ function MoreApps({ current }: { current: string }) {
   return (
     <section className="mt-16 border-t border-white/10 pt-8">
       <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-cream/35">Keep going</p>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {picks.map((item) => {
           return (
             <Link
               key={item.slug}
               to={`/g/${item.slug}`}
-              className="group flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.03] p-3 transition hover:border-white/20 hover:bg-white/[0.06]"
+              className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.03] p-3 transition hover:border-white/20 hover:bg-white/[0.06]"
             >
               <EmojiTile emoji={item.emoji} accent={item.accent} size="sm" />
               <span className="min-w-0">
