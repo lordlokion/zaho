@@ -48,12 +48,34 @@
 }
 
 @theme {
-  --color-ink: #07060a;
-  --color-ink-soft: #0d0b13;
-  --color-ink-card: #121018;
-  --color-cream: #f7f2e9;
-  --color-muted: #a49cad;
-  --color-line: #2a2533;
+  /*
+   * OKLCH design tokens.
+   * The neutrals share hue 300 so every surface reads as one tinted family
+   * instead of pure black + grey. Lightness (L) is chosen for contrast:
+   * cream L .96 on ink L .145 is ~17.6:1; muted L .74 is ~8.5:1.
+   *
+   * 60 / 30 / 10: ink + surfaces are the 60/30, accent is the 10.
+   */
+  --color-ink: oklch(0.145 0.012 300);
+  --color-ink-soft: oklch(0.185 0.014 300);
+  --color-ink-card: oklch(0.215 0.016 300);
+  --color-cream: oklch(0.96 0.014 85);
+  --color-muted: oklch(0.74 0.018 300);
+  --color-line: oklch(0.32 0.018 300);
+
+  /* Brand + semantic accents. Hue is the meaning, not the mood. */
+  --color-brand: oklch(0.72 0.16 10);
+  --color-brand-2: oklch(0.7 0.17 300);
+  --color-brand-3: oklch(0.84 0.13 80);
+  --color-success: oklch(0.76 0.15 160);
+  --color-warning: oklch(0.84 0.13 80);
+  --color-danger: oklch(0.68 0.19 25);
+  --color-info: oklch(0.76 0.11 230);
+
+  /* Interaction states, one ramp for every control. */
+  --state-hover: oklch(1 0 0 / 0.06);
+  --state-active: oklch(1 0 0 / 0.1);
+  --state-ring: oklch(0.78 0.14 300);
 
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
@@ -126,18 +148,27 @@
     background-color: var(--color-ink);
     color: var(--color-cream);
     font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     overflow-x: hidden;
   }
 
+  /* Baseline rhythm: body copy sits on a 24px line. */
+  p {
+    line-height: 1.5;
+  }
+
   ::selection {
-    background: #f0abfc;
-    color: #07060a;
+    background: oklch(0.8 0.13 300);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid #c084fc;
+    outline: 2px solid var(--state-ring);
     outline-offset: 3px;
+    border-radius: 4px;
   }
 
   input,
@@ -155,13 +186,13 @@
 
 @layer components {
   .glass {
-    background: color-mix(in oklab, #17131f 72%, transparent);
-    border: 1px solid color-mix(in oklab, #ffffff 9%, transparent);
-    backdrop-filter: blur(18px) saturate(1.2);
+    background: color-mix(in oklab, var(--color-ink-card) 78%, transparent);
+    border: 1px solid color-mix(in oklab, #ffffff 12%, transparent);
+    backdrop-filter: blur(20px) saturate(1.1);
   }
 
   .hairline {
-    border: 1px solid color-mix(in oklab, #ffffff 9%, transparent);
+    border: 1px solid color-mix(in oklab, #ffffff 12%, transparent);
   }
 
   .grain::after {
@@ -169,13 +200,19 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.55;
+    opacity: 0.32;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
   }
 
+  /* Two hues, one direction. Keeps the accent inside the 10%. */
   .grad-text {
-    background-image: linear-gradient(100deg, #f9a8d4 0%, #c084fc 38%, #a78bfa 62%, #67e8f9 100%);
+    background-image: linear-gradient(
+      100deg,
+      oklch(0.84 0.1 20) 0%,
+      oklch(0.79 0.13 350) 38%,
+      oklch(0.74 0.15 305) 100%
+    );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -184,8 +221,13 @@
   .display {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 0.95;
+    letter-spacing: -0.04em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  .measure {
+    max-width: 65ch;
   }
 
   .ticker-mask {
@@ -209,7 +251,7 @@
     position: absolute;
     inset: 0;
     width: 45%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
     transform: translateX(-140%) skewX(-18deg);
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 1;

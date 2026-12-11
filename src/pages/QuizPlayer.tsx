@@ -66,7 +66,7 @@ function Play({ quiz }: { quiz: Quiz }) {
   if (stage === "intro") {
     return (
       <div className="mx-auto max-w-lg">
-        <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[#12101a]/80 p-6 text-center sm:p-8">
+        <div className="relative overflow-hidden rounded-[32px] border border-white/12 bg-ink-card/80 p-6 text-center sm:p-8">
           <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-64 rounded-full blur-3xl" style={{ backgroundColor: `${accent}33` }} />
           <div className="relative">
             <EmojiTile emoji={quiz.k === "wkm" ? "🕵️" : "😳"} accent={accent} size="lg" />
@@ -74,14 +74,14 @@ function Play({ quiz }: { quiz: Quiz }) {
               a quiz by {quiz.n}
             </Chip>
             <h1 className="display mt-4 text-3xl sm:text-4xl">{title}</h1>
-            <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-cream/50">
+            <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-cream/65">
               {total} questions. No signup, no timer, no second chances. Your score is revealed at the end, along with
               proof of exactly where you went wrong.
             </p>
             <Btn variant="accent" accent={accent} size="lg" className="mt-6 w-full" arrow onClick={() => setStage("quiz")}>
               Start the quiz
             </Btn>
-            <p className="mt-3 text-[10.5px] text-cream/25">Made with zaho.app · nothing is stored on a server</p>
+            <p className="mt-3 text-[10.5px] text-cream/55">Made with zaho.app · nothing is stored on a server</p>
           </div>
         </div>
         <CreateYours mini />
@@ -110,10 +110,10 @@ function Play({ quiz }: { quiz: Quiz }) {
             </ShareCard>
           }
         >
-          <div className="mt-8 rounded-3xl border border-white/8 bg-white/[0.02] p-5">
+          <div className="mt-8 rounded-3xl border border-white/12 bg-white/[0.04] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">The answers</p>
-              <span className="text-[11px] text-cream/30">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The answers</p>
+              <span className="text-[11px] text-cream/60">
                 {score} of {total} correct
               </span>
             </div>
@@ -122,15 +122,15 @@ function Play({ quiz }: { quiz: Quiz }) {
                 const chosen = style[qi];
                 const right = question.a === chosen;
                 return (
-                  <li key={qi} className="rounded-2xl border border-white/8 bg-white/[0.02] p-3">
+                  <li key={qi} className="rounded-2xl border border-white/12 bg-white/[0.04] p-4">
                     <p className="text-[12px] font-medium text-cream/70">
                       {qi + 1}. {question.q}
                     </p>
                     <p className="mt-1.5 flex items-start gap-1.5 text-[11.5px]">
-                      <span className={right ? "text-emerald-400" : "text-rose-400"}>{right ? <Check className="mt-0.5 size-3.5" /> : "✕"}</span>
-                      <span className={right ? "text-emerald-200/70" : "text-rose-200/70"}>{question.o[chosen] ?? "Skipped"}</span>
+                      <span className={right ? "text-success" : "text-danger"}>{right ? <Check className="mt-0.5 size-3.5" /> : "✕"}</span>
+                      <span className={right ? "text-success/80" : "text-danger/80"}>{question.o[chosen] ?? "Skipped"}</span>
                     </p>
-                    {!right && <p className="mt-1 pl-5 text-[11px] text-cream/35">Correct: {question.o[question.a]}</p>}
+                    {!right && <p className="mt-1 pl-5 text-[11px] text-cream/55">Correct: {question.o[question.a]}</p>}
                   </li>
                 );
               })}
@@ -139,7 +139,7 @@ function Play({ quiz }: { quiz: Quiz }) {
               <Btn variant="soft" size="sm" onClick={() => navigator.clipboard?.writeText(window.location.href)}>
                 Copy quiz link
               </Btn>
-              <Link to={`/g/${slug}`} className="inline-flex h-9 items-center rounded-full px-4 text-[13px] text-cream/50 transition hover:bg-white/5 hover:text-cream">
+              <Link to={`/g/${slug}`} className="inline-flex h-9 items-center rounded-full px-4 text-[13px] text-cream/65 transition hover:bg-white/5 hover:text-cream">
                 Make my own quiz →
               </Link>
             </div>
@@ -157,11 +157,11 @@ function Play({ quiz }: { quiz: Quiz }) {
         <Chip dot={accent}>question {current + 1} of {total}</Chip>
         <h1 className="display mt-3 text-2xl sm:text-3xl">{title}</h1>
       </div>
-      <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#12101a]/80 p-5 sm:p-7">
+      <div className="relative overflow-hidden rounded-[32px] border border-white/12 bg-ink-card/80 p-6 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full blur-3xl" style={{ backgroundColor: `${accent}22` }} />
         <div className="relative">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/35">no pressure</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/55">no pressure</p>
             <Dots count={total} active={current} accent={accent} />
           </div>
           <AnimatePresence mode="wait">
@@ -180,10 +180,10 @@ function Play({ quiz }: { quiz: Quiz }) {
                     type="button"
                     onClick={() => answer(oi)}
                     className={cx(
-                      "flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-left text-[13.5px] transition hover:border-white/25 hover:bg-white/[0.08]",
+                      "flex w-full items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3.5 text-left text-[13.5px] transition hover:border-white/25 hover:bg-white/[0.08]",
                     )}
                   >
-                    <span className="grid size-6 shrink-0 place-items-center rounded-md border border-white/10 text-[10px] text-cream/40">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-md border border-white/12 text-[10px] text-cream/60">
                       {String.fromCharCode(65 + oi)}
                     </span>
                     {option}
@@ -194,7 +194,7 @@ function Play({ quiz }: { quiz: Quiz }) {
           </AnimatePresence>
         </div>
       </div>
-      <p className="mt-4 text-center text-[11px] text-cream/30">
+      <p className="mt-4 text-center text-[11px] text-cream/60">
         Made with zaho.app · {quiz.n} will see your score. Allegedly.
       </p>
     </div>
@@ -204,16 +204,16 @@ function Play({ quiz }: { quiz: Quiz }) {
 function CreateYours({ mini }: { mini?: boolean }) {
   if (mini) {
     return (
-      <p className="mt-4 text-center text-[11px] text-cream/30">
-        Want your own? <Link to="/g/who-knows-me" className="text-cream/60 underline underline-offset-4">Build a quiz in 60 seconds</Link>
+      <p className="mt-4 text-center text-[11px] text-cream/60">
+        Want your own? <Link to="/g/who-knows-me" className="text-cream/70 underline underline-offset-4">Build a quiz in 60 seconds</Link>
       </p>
     );
   }
   return (
-    <div className="mt-10 rounded-3xl border border-white/8 bg-white/[0.02] p-5 text-center">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Your turn</p>
+    <div className="mt-10 rounded-3xl border border-white/12 bg-white/[0.04] p-6 text-center">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Your turn</p>
       <h2 className="display mt-2 text-xl">Make a quiz about yourself</h2>
-      <p className="mx-auto mt-1.5 max-w-xs text-[12px] leading-relaxed text-cream/40">
+      <p className="mx-auto mt-1.5 max-w-xs text-[12px] leading-relaxed text-cream/60">
         Three questions is all it takes to find out who actually pays attention.
       </p>
       <div className="mt-4 flex justify-center gap-2">
@@ -233,7 +233,7 @@ function BrokenQuiz() {
     <div className="mx-auto max-w-lg text-center">
       <Chip className="mb-5">link incomplete</Chip>
       <h1 className="display text-3xl sm:text-4xl">This quiz got cut off.</h1>
-      <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-cream/50">
+      <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-cream/65">
         The whole quiz lives inside the link, so a shortened or copied-badly URL breaks it. Ask for the link again, or
         make a fresh one.
       </p>

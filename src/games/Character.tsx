@@ -10,7 +10,7 @@ import { celebrate } from "@/lib/celebrate";
 import { pct, tally, type Question } from "@/lib/tally";
 import { clearParams, setParams } from "@/lib/url";
 
-const accent = "#34d399";
+const accent = "#c084fc";
 
 type CharId = "nova" | "kaito" | "mira" | "onyx" | "luma" | "tofu" | "sable" | "pip";
 
@@ -254,28 +254,28 @@ export default function Character() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Lore</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Lore</p>
             <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">{meta.bio}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {meta.powers.map((power) => (
-                <span key={power} className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10.5px] text-emerald-200/70">
+                <span key={power} className="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[10.5px] text-cream/75">
                   ✦ {power}
                 </span>
               ))}
             </div>
-            <p className="mt-3 text-[12px] text-cream/40">
-              <span className="text-cream/60">Flaw:</span> {meta.flaw}
+            <p className="mt-3 text-[12px] text-cream/60">
+              <span className="text-cream/70">Flaw:</span> {meta.flaw}
             </p>
           </div>
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Your alignment</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Your alignment</p>
             <div className="mt-3 space-y-3">
               {result.bars.map((bar) => (
                 <StatBar key={bar.label} label={bar.label} value={bar.value} accent={accent} />
               ))}
             </div>
-            <p className="mt-4 text-[12px] leading-relaxed text-cream/35">
+            <p className="mt-4 text-[12px] leading-relaxed text-cream/55">
               Portrait generated on your device. No stock photos, no copyright, no problem.
             </p>
           </div>
@@ -289,7 +289,7 @@ export default function Character() {
   return (
     <FormPanel accent={accent}>
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/40">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/60">
           Scene {answers.length + 1} / {questions.length}
         </p>
         <Dots count={questions.length} active={answers.length} accent={accent} />
@@ -313,7 +313,7 @@ export default function Character() {
                 className="h-auto justify-start rounded-2xl px-4 py-3.5 text-left font-medium"
               >
                 <span className="flex w-full items-center gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-md border border-white/10 text-[10px] text-cream/40">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md border border-white/12 text-[10px] text-cream/60">
                     {String.fromCharCode(65 + i)}
                   </span>
                   <span className="text-[13.5px] leading-snug">{option.label}</span>

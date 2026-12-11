@@ -9,7 +9,7 @@ import { intBetween, makeRng, pick, pickN } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#fbbf24";
+const accent = "#c084fc";
 
 const cities = [
   "Lisbon, in a flat with too many stairs",
@@ -150,24 +150,24 @@ export default function Lifestyle() {
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <div className="rounded-3xl border border-amber-300/15 bg-amber-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">The full picture</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The full picture</p>
             <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">
               By {result.year} you're in <span className="text-amber-200">{result.city}</span>, doing{" "}
               <span className="text-amber-200">{result.job}</span>. You share the place with{" "}
               <span className="text-amber-200">{result.pet}</span>. The coffee order is{" "}
               <span className="text-amber-200">{result.coffee}</span>.
             </p>
-            <p className="mt-3 text-[12px] text-cream/40">Weekends: {result.weekend}.</p>
+            <p className="mt-3 text-[12px] text-cream/60">Weekends: {result.weekend}.</p>
           </div>
           <div className="rounded-3xl border border-amber-300/15 bg-amber-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Money situation</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Money situation</p>
             <p className="display mt-2 text-2xl text-amber-200">{result.income}</p>
             <div className="mt-4 flex items-end gap-1.5">
               {[38, 52, 44, 66, 58, 78, 70, 92].map((h, i) => (
                 <span key={i} className="w-full rounded-t-sm bg-gradient-to-t from-amber-500/30 to-amber-300/80" style={{ height: `${h}px` }} />
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-cream/35">A completely real chart of a completely made-up decade.</p>
+            <p className="mt-3 text-[11px] text-cream/55">A completely real chart of a completely made-up decade.</p>
           </div>
         </div>
       </ResultStage>

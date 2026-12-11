@@ -120,7 +120,7 @@ export function QuizBuilder({
     const encoded = encodeQuiz(generated);
     return (
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-        <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#12101a]/80 p-5 text-center sm:p-8">
+        <div className="relative overflow-hidden rounded-[32px] border border-white/12 bg-ink-card/80 p-6 text-center sm:p-8">
           <div
             className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-64 rounded-full blur-3xl"
             style={{ backgroundColor: `${accent}33` }}
@@ -130,15 +130,15 @@ export function QuizBuilder({
               <LinkIcon className="size-6" />
             </span>
             <h2 className="display mt-4 text-2xl sm:text-3xl">Your quiz is live.</h2>
-            <p className="mx-auto mt-2 max-w-sm text-[12.5px] leading-relaxed text-cream/45">
+            <p className="mx-auto mt-2 max-w-sm text-[12.5px] leading-relaxed text-cream/65">
               Send this link to your group chat. Friends open it, answer {generated.qs.length} questions and get a
               score. No account, nothing stored.
             </p>
 
-            <div className="mx-auto mt-5 flex max-w-md items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 pl-3">
-              <span className="min-w-0 flex-1 truncate text-left text-[11.5px] text-cream/50">{url}</span>
+            <div className="mx-auto mt-5 flex max-w-md items-center gap-2 rounded-2xl border border-white/12 bg-white/[0.04] p-1.5 pl-3">
+              <span className="min-w-0 flex-1 truncate text-left text-[11.5px] text-cream/65">{url}</span>
               <Btn variant="soft" size="sm" onClick={copy} className="shrink-0">
-                {copied ? <Check className="size-3.5 text-emerald-300" /> : <Copy className="size-3.5" />}
+                {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
                 {copied ? "Copied" : "Copy"}
               </Btn>
             </div>
@@ -159,21 +159,21 @@ export function QuizBuilder({
                 Preview
               </LinkBtn>
             </div>
-            <p className="mt-3 text-[10.5px] text-cream/25">
+            <p className="mt-3 text-[10.5px] text-cream/55">
               The whole quiz lives inside the link. Nothing is stored on a server.
             </p>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
+        <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">What your friends will see</p>
-            <span className="text-[11px] text-cream/30">{generated.qs.length} questions</span>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">What your friends will see</p>
+            <span className="text-[11px] text-cream/60">{generated.qs.length} questions</span>
           </div>
           <ul className="mt-3 space-y-2">
             {generated.qs.map((q, i) => (
-              <li key={i} className="flex gap-3 rounded-xl border border-white/6 bg-white/[0.02] px-3 py-2.5 text-[12.5px] text-cream/60">
-                <span className="font-mono text-[10px] text-cream/25">{String(i + 1).padStart(2, "0")}</span>
+              <li key={i} className="flex gap-3 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-2.5 text-[12.5px] text-cream/70">
+                <span className="font-mono text-[10px] text-cream/55">{String(i + 1).padStart(2, "0")}</span>
                 {q.q}
               </li>
             ))}
@@ -193,10 +193,10 @@ export function QuizBuilder({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[28px] border border-white/10 bg-[#12101a]/70 p-5 backdrop-blur-xl sm:p-7">
+      <div className="rounded-[32px] border border-white/12 bg-ink-card/70 p-6 backdrop-blur-xl sm:p-8">
         <div className="mb-5">
           <h2 className="display text-xl">{title}</h2>
-          <p className="mt-1 text-[12px] leading-relaxed text-cream/40">{subtitle}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-cream/60">{subtitle}</p>
         </div>
 
         <Field
@@ -209,14 +209,14 @@ export function QuizBuilder({
 
         <div className="mt-5 space-y-3">
           {questions.map((question, qi) => (
-            <div key={qi} className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
+            <div key={qi} className="rounded-2xl border border-white/12 bg-white/[0.025] p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cream/30">Question {qi + 1}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cream/60">Question {qi + 1}</span>
                 <button
                   type="button"
                   onClick={() => removeQuestion(qi)}
                   disabled={questions.length <= 2}
-                  className="text-[10.5px] text-cream/30 transition hover:text-rose-300 disabled:opacity-20"
+                  className="text-[10.5px] text-cream/55 transition hover:text-danger disabled:opacity-20"
                 >
                   remove
                 </button>
@@ -226,7 +226,7 @@ export function QuizBuilder({
                 onChange={(e) => updateQuestion(qi, { q: e.target.value })}
                 placeholder="Ask something only people close to you would know"
                 maxLength={90}
-                className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13.5px] outline-none transition focus:border-white/30"
+                className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.04] px-3 text-[13.5px] outline-none transition focus:border-white/30"
               />
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {question.o.map((option, oi) => {
@@ -254,13 +254,13 @@ export function QuizBuilder({
                         onChange={(e) => updateOption(qi, oi, e.target.value)}
                         placeholder={`Option ${oi + 1}`}
                         maxLength={60}
-                        className="h-8 min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-cream/20"
+                        className="h-8 min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-cream/55"
                       />
                     </div>
                   );
                 })}
               </div>
-              <p className="mt-2 text-[10.5px] text-cream/25">Tap a circle to mark the correct answer.</p>
+              <p className="mt-2 text-[10.5px] text-cream/55">Tap a circle to mark the correct answer.</p>
             </div>
           ))}
         </div>
@@ -269,15 +269,15 @@ export function QuizBuilder({
           <Btn variant="soft" size="sm" onClick={addQuestion} disabled={questions.length >= 6}>
             + Add question
           </Btn>
-          <span className="text-[10.5px] text-cream/25">{questions.length}/6 · at least 2</span>
+          <span className="text-[10.5px] text-cream/55">{questions.length}/6 · at least 2</span>
         </div>
 
-        {error && <p className="mt-3 text-[11.5px] text-rose-300/80">{error}</p>}
+        {error && <p className="mt-3 text-[11.5px] text-danger">{error}</p>}
 
         <Btn variant="accent" accent={accent} size="lg" className="mt-5 w-full" onClick={generate} arrow>
           {cta}
         </Btn>
-        <p className="mt-2 text-center text-[10.5px] text-cream/25">
+        <p className="mt-2 text-center text-[10.5px] text-cream/55">
           The link contains the quiz. No account, no database, no expiry.
         </p>
       </div>

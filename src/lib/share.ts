@@ -1,6 +1,12 @@
 import { toBlob } from "html-to-image";
 
-export type ShareOutcome = "shared" | "downloaded" | "cancelled" | "copied";
+export type ShareOutcome =
+  | "shared"
+  | "shared-link"
+  | "downloaded"
+  | "cancelled"
+  | "copied"
+  | "unavailable";
 
 export async function cardToBlob(node: HTMLElement): Promise<Blob> {
   await document.fonts.ready.catch(() => undefined);
@@ -79,14 +85,15 @@ export async function shareImage({ blob, filename, text, url }: ShareArgs): Prom
   if (typeof navigator.share === "function" && !nav.canShare) {
     try {
       await navigator.share({ title: "zaho.app", text: `${text} ${url}` });
-      return "shared";
+      return "shared-link";
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
     }
   }
 
-  downloadBlob(blob, filename);
-  return "downloaded";
+  // No share sheet (most desktops): let the person choose save or copy below
+  // instead of silently downloading a file they did not ask for.
+  return "unavailable";
 }
 
 export async function shareLink(title: string, text: string, url: string): Promise<ShareOutcome> {

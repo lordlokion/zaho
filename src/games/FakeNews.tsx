@@ -9,7 +9,7 @@ import { makeRng, pick, titleCase } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#facc15";
+const accent = "#fbbf24";
 
 const headlines = [
   "{name} breaks world record for sleeping through an alarm",
@@ -180,13 +180,13 @@ export default function FakeNews() {
         }
       >
         <div className="mt-8 rounded-3xl border border-yellow-300/15 bg-yellow-300/[0.04] p-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">The full story, allegedly</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The full story, allegedly</p>
           <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">
             {result.city.charAt(0) + result.city.slice(1).toLowerCase()} was left reeling today after{" "}
             <span className="text-yellow-200">{result.headline.split(",")[0]}</span>. According to {result.reporter},
             the situation escalated quickly and then, somehow, became a group chat.
           </p>
-          <p className="mt-3 text-[12.5px] leading-relaxed text-cream/45">
+          <p className="mt-3 text-[12.5px] leading-relaxed text-cream/65">
             Officials have advised the public to stop sending the article to the person it's about. Sources confirm
             they have already seen it.
           </p>

@@ -9,7 +9,7 @@ import { intBetween, makeRng, pick, titleCase } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#d4a373";
+const accent = "#c084fc";
 
 const categories = [
   { name: "quiet luxury", product: "a single very good coat", price: "₹1,24,000", voice: "whispers, never explains" },
@@ -136,7 +136,7 @@ export default function Brand() {
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <div className="rounded-3xl border border-amber-200/10 bg-amber-200/[0.03] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Brand notes</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Brand notes</p>
             <dl className="mt-3 space-y-3 text-[12.5px]">
               {[
                 ["Founder", result.founder],
@@ -144,8 +144,8 @@ export default function Brand() {
                 ["Voice", result.category.voice],
                 ["First drop", result.drop],
               ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-6 border-b border-white/8 pb-2 last:border-0">
-                  <dt className="text-cream/35">{label}</dt>
+                <div key={label} className="flex justify-between gap-6 border-b border-white/12 pb-2 last:border-0">
+                  <dt className="text-cream/55">{label}</dt>
                   <dd className="text-right text-cream/70">{value}</dd>
                 </div>
               ))}
@@ -153,9 +153,9 @@ export default function Brand() {
           </div>
           <div className="flex flex-col justify-between rounded-3xl border border-amber-200/10 bg-amber-200/[0.03] p-5">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">If this were real</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">If this were real</p>
               <p className="mt-3 font-serif text-2xl leading-snug text-cream/85">“{result.tagline}”</p>
-              <p className="mt-3 text-[12px] leading-relaxed text-cream/40">
+              <p className="mt-3 text-[12px] leading-relaxed text-cream/60">
                 A {result.category.name} label with one product, no sizes, and a waitlist that exists purely for
                 the plot. You'd still try to buy it.
               </p>
@@ -164,7 +164,7 @@ export default function Brand() {
               <span className="grid size-12 place-items-center rounded-full border border-amber-200/25 font-serif text-lg text-amber-100/80">
                 {result.monogram}
               </span>
-              <span className="text-[11px] uppercase tracking-[0.18em] text-cream/35">{result.brand}</span>
+              <span className="text-[11px] uppercase tracking-[0.18em] text-cream/55">{result.brand}</span>
             </div>
           </div>
         </div>

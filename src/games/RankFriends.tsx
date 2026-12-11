@@ -10,7 +10,7 @@ import { clearParams, setParams } from "@/lib/url";
 import { copyText } from "@/lib/share";
 import { Check } from "@/components/icons";
 
-const accent = "#fbbf24";
+const accent = "#38bdf8";
 
 const titlePool = [
   "Most likely to start a group chat",
@@ -145,15 +145,15 @@ export default function RankFriends() {
       >
         <div className="mt-8 rounded-3xl border border-yellow-300/15 bg-yellow-300/[0.04] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">The full ranking</p>
-            <span className="text-[11px] text-cream/30">{result.length} friends · 0 appeals allowed</span>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The full ranking</p>
+            <span className="text-[11px] text-cream/60">{result.length} friends · 0 appeals allowed</span>
           </div>
           <ul className="mt-3 space-y-2.5">
             {result.map((item, i) => (
-              <li key={`${item.name}-row`} className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.02] px-4 py-3">
+              <li key={`${item.name}-row`} className="flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3">
                 <span className="display w-7 text-lg text-amber-300/70">{i + 1}</span>
                 <span className="flex-1 text-[13.5px] font-medium text-cream/80">{item.name}</span>
-                <span className="text-right text-[12px] text-cream/50">
+                <span className="text-right text-[12px] text-cream/65">
                   {item.emoji} {item.title}
                 </span>
               </li>
@@ -164,13 +164,13 @@ export default function RankFriends() {
               🎲 Reshuffle titles
             </Btn>
             <Btn variant="soft" size="sm" onClick={copyRanking}>
-              {copied ? <Check className="size-3.5 text-emerald-300" /> : "📋"} {copied ? "Copied" : "Copy for the group chat"}
+              {copied ? <Check className="size-3.5 text-success" /> : "📋"} {copied ? "Copied" : "Copy for the group chat"}
             </Btn>
             <Btn variant="ghost" size="sm" onClick={restart}>
               Edit names
             </Btn>
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-cream/30">
+          <p className="mt-3 text-[11px] leading-relaxed text-cream/60">
             Titles are randomly assigned. Please direct all complaints to the group chat, not to us.
           </p>
         </div>
@@ -183,7 +183,7 @@ export default function RankFriends() {
       <div className="space-y-3">
         {names.map((name, i) => (
           <label key={i} className="flex items-center gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-[11px] text-cream/40">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/12 bg-white/5 text-[11px] text-cream/60">
               {i + 1}
             </span>
             <input
@@ -191,15 +191,15 @@ export default function RankFriends() {
               onChange={(e) => setNames((prev) => prev.map((n, ni) => (ni === i ? e.target.value : n)))}
               placeholder={["e.g. Aditi", "e.g. Rahul", "e.g. Sana", "e.g. Kabir", "e.g. Meera"][i]}
               maxLength={24}
-              className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-[14px] outline-none transition focus:border-white/30 placeholder:text-cream/20"
+              className="h-12 w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 text-[14px] outline-none transition focus:border-white/30 placeholder:text-cream/55"
             />
           </label>
         ))}
       </div>
       <div className="mt-4 flex items-center justify-between">
-        <p className="text-[11px] text-cream/30">{filled} / 5 added</p>
+        <p className="text-[11px] text-cream/60">{filled} / 5 added</p>
         {names.length < 6 && (
-          <button type="button" onClick={() => setNames((prev) => [...prev, ""])} className="text-[11px] text-cream/45 transition hover:text-cream">
+          <button type="button" onClick={() => setNames((prev) => [...prev, ""])} className="text-[11px] text-cream/65 transition hover:text-cream">
             + one more
           </button>
         )}
@@ -209,7 +209,7 @@ export default function RankFriends() {
           Rank my friends
         </Btn>
       </div>
-      <p className="mt-2 text-center text-[11px] text-cream/30">Runs on your device. The group chat will never know.</p>
+      <p className="mt-2 text-center text-[11px] text-cream/60">Runs on your device. The group chat will never know.</p>
     </FormPanel>
   );
 }

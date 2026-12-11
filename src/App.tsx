@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Layout } from "@/components/Layout";
@@ -8,6 +9,13 @@ import { NotFound } from "@/pages/NotFound";
 
 export default function App() {
   const location = useLocation();
+
+  // SPA route changes keep the old scroll offset otherwise, dumping people at
+  // the footer of the next app. Reset only on pathname changes, not hash links.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   return (
     <Layout>
       <AnimatePresence mode="wait" initial={false}>

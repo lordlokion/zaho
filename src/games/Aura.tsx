@@ -10,7 +10,7 @@ import { ageFromBirthday, hash, makeRng, pick } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#e879f9";
+const accent = "#c084fc";
 
 const auras = [
   { color: "Violet", meaning: "Mysterious Energy", from: "#7c3aed", to: "#e879f9", traits: ["magnetic", "private", "slightly feral"], planet: "the moon" },
@@ -153,27 +153,27 @@ export default function Aura() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5 sm:col-span-1">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Aura age</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6 sm:col-span-1">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Aura age</p>
             <p className="display mt-2 text-4xl" style={{ color: result.to }}>
               {result.auraAge}
             </p>
-            <p className="mt-1 text-[11.5px] text-cream/40">{birthday ? `Your actual age is a rumour.` : "Add a birthday for a scarily specific number."}</p>
+            <p className="mt-1 text-[11.5px] text-cream/60">{birthday ? `Your actual age is a rumour.` : "Add a birthday for a scarily specific number."}</p>
             <div className="mt-4 flex items-center gap-2">
               <span className="h-2 flex-1 rounded-full" style={{ background: `linear-gradient(90deg, ${result.from}, ${result.to})` }} />
-              <span className="text-[10px] uppercase tracking-[0.16em] text-cream/30">aura</span>
+              <span className="text-[10px] uppercase tracking-[0.16em] text-cream/60">aura</span>
             </div>
           </div>
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Charges you</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Charges you</p>
             <p className="mt-2 text-[13px] leading-relaxed text-cream/65">{result.charge}</p>
           </div>
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Drains you</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Drains you</p>
             <p className="mt-2 text-[13px] leading-relaxed text-cream/65">{result.drain}</p>
           </div>
         </div>
-        <p className="mt-4 text-center text-[11px] text-cream/30">Your aura color is {result.color.toLowerCase()} because of math. Very serious math.</p>
+        <p className="mt-4 text-center text-[11px] text-cream/60">Your aura color is {result.color.toLowerCase()} because of math. Very serious math.</p>
       </ResultStage>
     );
   }

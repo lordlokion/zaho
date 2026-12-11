@@ -8,7 +8,7 @@ import { intBetween, key, makeRng, pick, pickN, vibeScore } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#38bdf8";
+const accent = "#fb7185";
 
 const tiers = [
   { min: 96, title: "Partners in crime", tag: "ride or die" },
@@ -120,22 +120,22 @@ export default function BestFriend() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">The origin story</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The origin story</p>
             <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">
               You two <span className="text-cream">{result.origin}</span>. That's {result.since} years of shared
-              history and one (1) <span className="text-sky-300">{result.insideJoke}</span> nobody else understands.
+              history and one (1) <span style={{ color: accent }}>{result.insideJoke}</span> nobody else understands.
             </p>
-            <div className="mt-4 flex items-center gap-2 text-[11px] text-cream/35">
+            <div className="mt-4 flex items-center gap-2 text-[11px] text-cream/55">
               <span className="tabular-nums text-lg text-cream/80">{shown}%</span> compatible · {result.tier.tag}
             </div>
           </div>
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Friendship contract</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Friendship contract</p>
             <ul className="mt-2.5 space-y-2">
               {result.contract.map((c) => (
-                <li key={c} className="flex gap-2 text-[12.5px] leading-relaxed text-cream/55">
-                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-sky-400" />
+                <li key={c} className="flex gap-2 text-[12.5px] leading-relaxed text-cream/70">
+                  <span className="mt-1.5 size-1 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
                   {c}
                 </li>
               ))}

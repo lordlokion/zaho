@@ -8,7 +8,7 @@ import { intBetween, key, makeRng, pickN } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#a78bfa";
+const accent = "#fb7185";
 
 const events = [
   "move in together and fight about a sofa",
@@ -110,26 +110,26 @@ export default function CoupleFuture() {
           </ShareCard>
         }
       >
-        <div className="mt-8 rounded-3xl border border-white/8 bg-white/[0.02] p-5">
+        <div className="mt-8 rounded-3xl border border-white/12 bg-white/[0.04] p-6">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">the timeline</p>
-            <span className="text-[11px] text-cream/30">4 plot points · 0 accuracy guarantees</span>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">the timeline</p>
+            <span className="text-[11px] text-cream/60">4 plot points · 0 accuracy guarantees</span>
           </div>
           <ol className="mt-4 space-y-0">
             {result.timeline.map((item, i) => (
               <li key={item.year} className="relative flex gap-4 pb-6 last:pb-0">
-                {i < result.timeline.length - 1 && <span className="absolute left-[7px] top-4 h-full w-px bg-gradient-to-b from-violet-400/50 to-transparent" />}
-                <span className="mt-1.5 size-[15px] shrink-0 rounded-full border-2 border-violet-300/70 bg-violet-400/20" />
+                {i < result.timeline.length - 1 && <span className="absolute left-[7px] top-4 h-full w-px" style={{ background: `linear-gradient(to bottom, ${accent}88, transparent)` }} />}
+                <span className="mt-1.5 size-[15px] shrink-0 rounded-full border-2" style={{ borderColor: `${accent}b3`, backgroundColor: `${accent}33` }} />
                 <div>
-                  <p className="font-mono text-[11px] tracking-[0.16em] text-violet-200/60">{item.year}</p>
+                  <p className="font-mono text-[11px] tracking-[0.16em]" style={{ color: `${accent}dd` }}>{item.year}</p>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-cream/70">{item.event}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <div className="mt-2 flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3 text-[12px] text-cream/50">
+          <div className="mt-2 flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.03] px-4 py-3 text-[12px] text-cream/65">
             <span className="text-lg">🐾</span>
-            Somewhere in there, you adopt a pet named <span className="text-violet-200">{result.petName}</span>.
+            Somewhere in there, you adopt a pet named <span style={{ color: accent }}>{result.petName}</span>.
           </div>
         </div>
       </ResultStage>

@@ -9,7 +9,7 @@ import { intBetween, makeRng, pick, pickN, titleCase } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#4ade80";
+const accent = "#fbbf24";
 
 const roles = [
   "Chief Nap Officer",
@@ -129,24 +129,24 @@ export default function Salary() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-emerald-300/15 bg-emerald-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Compensation breakdown</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Compensation breakdown</p>
             <div className="mt-3 space-y-3">
               <StatBar label="Base (doing stuff)" value={Math.round((result.base / result.lakhs) * 100)} accent={accent} />
               <StatBar label="Scroll stipend" value={Math.round((result.scroll / result.lakhs) * 100)} accent={accent} />
               <StatBar label="Nap allowance" value={Math.round((result.nap / result.lakhs) * 100)} accent={accent} />
             </div>
-            <p className="mt-4 text-[12px] leading-relaxed text-cream/40">
+            <p className="mt-4 text-[12px] leading-relaxed text-cream/60">
               Paid in exposure, vibes and one very sincere thank-you email.
             </p>
           </div>
-          <div className="rounded-3xl border border-emerald-300/15 bg-emerald-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">The job, honestly</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The job, honestly</p>
             <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">{result.description}</p>
-            <p className="mt-4 text-[11px] uppercase tracking-[0.16em] text-cream/30">Office</p>
-            <p className="mt-1 text-[12.5px] text-cream/60">{result.office}</p>
-            <div className="mt-4 flex items-center gap-2 text-[11px] text-cream/30">
-              <span className="size-1.5 rounded-full bg-emerald-400" /> Offer valid in your imagination only
+            <p className="mt-4 text-[11px] uppercase tracking-[0.16em] text-cream/60">Office</p>
+            <p className="mt-1 text-[12.5px] text-cream/70">{result.office}</p>
+            <div className="mt-4 flex items-center gap-2 text-[11px] text-cream/60">
+              <span className="size-1.5 rounded-full bg-success" /> Offer valid in your imagination only
             </div>
           </div>
         </div>

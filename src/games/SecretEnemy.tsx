@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CardKicker, CardNames, CardRows, CardStat, CardSticker, CardTitle, ShareCard } from "@/components/ShareCard";
+import { CardKicker, CardNames, CardStat, CardSticker, CardTitle, ShareCard } from "@/components/ShareCard";
 import { DuoForm, FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
 import { useCountUp, useFlow, useMountParams } from "@/lib/flow";
@@ -8,7 +8,7 @@ import { intBetween, key, makeRng, pick, pickN, vibeScore } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#fb923c";
+const accent = "#fb7185";
 
 const crimes = [
   "stealing your fries when you look away",
@@ -119,30 +119,35 @@ export default function SecretEnemy() {
           </ShareCard>
         }
       >
-        <div className="mt-8 rounded-3xl border border-orange-400/15 bg-orange-400/[0.04] p-5">
+        <div className="mt-8 rounded-3xl border border-white/12 bg-white/[0.04] p-6">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-orange-200/50">case file</p>
-            <span className="rounded-full border border-orange-400/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-orange-200/60">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">case file</p>
+            <span className="rounded-full border border-white/12 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-cream/65">
               since {result.since}
             </span>
           </div>
           <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_1.1fr]">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-cream/30">Primary offence</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-cream/60">Primary offence</p>
               <p className="mt-1.5 text-[15px] font-medium leading-snug text-cream/85">{result.crime}</p>
-              <p className="mt-4 text-[10px] uppercase tracking-[0.18em] text-cream/30">Threat level</p>
-              <p className="display mt-1 text-4xl text-orange-300">{shown}%</p>
-              <p className="mt-3 text-[11.5px] text-cream/40">Recommended distance: {result.distance} km</p>
+              <p className="mt-4 text-[10px] uppercase tracking-[0.18em] text-cream/60">Threat level</p>
+              <p className="display mt-1 text-4xl" style={{ color: accent }}>{shown}%</p>
+              <p className="mt-3 text-[11.5px] text-cream/60">Recommended distance: {result.distance} km</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-cream/30">Evidence log</p>
-              <div className="mt-2.5">
-                <CardRows rows={result.evidence.map((e) => ({ label: "•", value: e }))} accent={accent} />
-              </div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-cream/60">Evidence log</p>
+              <ul className="mt-3 space-y-2">
+                {result.evidence.map((item) => (
+                  <li key={item} className="flex gap-2.5 text-[13px] leading-[1.6] text-cream/70">
+                    <span className="mt-[7px] size-1 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
-        <p className="mt-4 text-center text-[12px] text-cream/35">
+        <p className="mt-4 text-center text-[12px] text-cream/55">
           This is a joke. Probably. Don't send it to the group chat if the group chat is the problem.
         </p>
       </ResultStage>

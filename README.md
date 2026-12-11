@@ -44,17 +44,64 @@ Opening any of those links lands directly on the same result card, so a link is
 a share, not a saved record. Nothing is written to a database, and there is no
 API to call.
 
-The share card is rendered at 1080 × 1350 with `html-to-image`, then:
+The result appears on screen as the full card, and the card itself ends with a
+**“Try yours → zaho.app/g/…”** footer so every screenshot brings new people in.
+The card is rendered at 1080 × 1350 with `html-to-image`, then:
 
-1. **Share to Instagram** uses the Web Share API with a real PNG file where the
-   browser supports it (iOS/Android) — Instagram appears in the share sheet.
-   Desktop falls back to downloading the image.
-2. **Save** downloads the PNG.
-3. **Link** copies the reproducible result URL.
-4. **WhatsApp** opens a pre-filled message with the caption and link.
+1. **Share result** uses the Web Share API with a real PNG file where the
+   browser supports it (iOS/Android) — Instagram and Facebook appear in the
+   sheet. The caption always ends with `Try yours → <result link>`. Desktop
+   never downloads silently; it points to the save/link options instead.
+2. **Save** downloads the PNG snapshot.
+3. **Link** copies the caption plus the reproducible result URL.
+4. **Facebook** opens the Facebook sharer with the result URL (OG preview +
+   click-through to the same on-screen card).
+5. **WhatsApp** opens a pre-filled message with the caption and link.
 
 Images never leave the device. The photo in *Guess My Age* is read with
 `FileReader` into a data URL in the tab and is never uploaded.
+
+## Design system
+
+The UI is built from a small set of rules rather than one-off values, so new
+apps inherit the look automatically.
+
+### Colour
+
+- **OKLCH tokens** in `src/styles.css`: tinted neutrals (hue 300), warm cream,
+  and semantic accents. OKLCH lightness lets contrast stay predictable across
+  dark surfaces.
+- **60 / 30 / 10**: ink and neutral surfaces carry most of the screen, text and
+  borders are the secondary layer, and colour is reserved for the active app’s
+  accent and actions. Background aurora blobs were reduced and desaturated.
+- **Category accents are semantic**: love = rose, personality = violet, chaos =
+  amber, group chat = sky. Every game in a category inherits that accent, so the
+  same colour always means the same thing. Individual aura/character result
+  colours are content, not chrome.
+- **WCAG AA**: body copy sits at `cream/65–70` (≈7.6–8.7:1), secondary labels
+  never go below `cream/55` (≈5.7:1), and input borders are strong enough to be
+  seen. Success, warning, danger and info are separate tokens; success is not
+  used as decoration.
+- **States**: one hover/active ramp (`--state-hover`, `--state-active`) and one
+  visible focus ring (`--state-ring`) apply across controls.
+
+### Space, grid and type
+
+- **8pt spacing**: layout gaps, paddings and section rhythm use multiples of 8
+  (8, 16, 24, 32, 48, 64, 96). Small 4px values are only used inside controls.
+- **12-column grid**: the app catalogue uses `lg:grid-cols-12` with each card
+  spanning 4 columns; it collapses to 2 columns on tablets and 1 on phones.
+- **Max width / gutters**: content is capped at 1200px with 24px mobile and
+  32px desktop gutters.
+- **Proximity**: headings sit closer to their own paragraph than to the next
+  section; the hero and section heads get explicit whitespace.
+- **Type**: Bricolage Grotesque for display, Inter Tight for UI/body, Instrument
+  Serif for the single italic editorial accent. Hero and section headings use a
+  fluid `clamp()` scale; body text is 15–16px with a 60–70ch measure.
+- **Baseline rhythm**: body copy runs on a 24px line box (`16px / 1.5` base),
+  and all major blocks align to the 8pt grid.
+- **Isolation**: primary CTAs get extra surrounding space; secondary actions
+  stay visually quieter.
 
 ## Stack
 

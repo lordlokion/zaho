@@ -9,7 +9,7 @@ import { intBetween, makeRng, pick, titleCase } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#ef4444";
+const accent = "#fbbf24";
 
 const prefixes = ["Shadow", "Crimson", "Null", "Velvet", "Static", "Obsidian", "Neon", "Midnight", "Iron", "Glass", "Void", "Ashen"];
 const suffixes = ["King", "Wraith", "Monarch", "Saint", "Harbinger", "Protocol", "Vandal", "Sovereign", "Echo", "Reaper"];
@@ -142,18 +142,18 @@ export default function Villain() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-red-400/15 bg-red-400/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Full origin story</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Full origin story</p>
             <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">
               Once known simply as <span className="text-red-200">{result.name}</span>, they {result.origin}. Now
               operating from {result.lair}, with {result.minions} minions and a plan to {result.plan}.
             </p>
-            <p className="mt-3 text-[12px] text-cream/40">
+            <p className="mt-3 text-[12px] text-cream/60">
               The hero of this story has not been located. They're probably on their phone.
             </p>
           </div>
-          <div className="rounded-3xl border border-red-400/15 bg-red-400/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Opening monologue</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Opening monologue</p>
             <p className="mt-2 font-serif text-xl leading-snug text-cream/85">
               “You think you know chaos? I invented the 'we need to talk' text.”
             </p>

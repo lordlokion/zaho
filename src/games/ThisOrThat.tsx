@@ -9,7 +9,7 @@ import { celebrate } from "@/lib/celebrate";
 import { pct, tally, type Question } from "@/lib/tally";
 import { clearParams, setParams } from "@/lib/url";
 
-const accent = "#a78bfa";
+const accent = "#38bdf8";
 
 type ThId = "romantic" | "gremlin" | "strategist" | "homebody" | "main" | "balanced";
 
@@ -218,23 +218,23 @@ export default function ThisOrThat() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-violet-300/15 bg-violet-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">The read</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The read</p>
             <p className="mt-2 text-[13px] leading-relaxed text-cream/65">{meta.read}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {result.bars.map((bar) => (
-                <span key={bar.label} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10.5px] text-cream/45">
+                <span key={bar.label} className="rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[10.5px] text-cream/65">
                   {bar.label} {bar.value}%
                 </span>
               ))}
             </div>
           </div>
-          <div className="rounded-3xl border border-violet-300/15 bg-violet-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Your picks</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Your picks</p>
             <ul className="mt-2.5 space-y-2">
               {pairNames.map((pair, i) => (
-                <li key={pair} className="flex items-center justify-between gap-3 border-b border-white/8 pb-1.5 text-[12px] last:border-0">
-                  <span className="text-cream/35">{pair}</span>
+                <li key={pair} className="flex items-center justify-between gap-3 border-b border-white/12 pb-1.5 text-[12px] last:border-0">
+                  <span className="text-cream/55">{pair}</span>
                   <span className="text-cream/70">{questions[i].options[result.choices[i]].label}</span>
                 </li>
               ))}
@@ -251,7 +251,7 @@ export default function ThisOrThat() {
   return (
     <FormPanel accent={accent}>
       <div className="mb-6 flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/40">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/60">
           Pick one · {index + 1} / {questions.length}
         </p>
         <Dots count={questions.length} active={index} accent={accent} />
@@ -273,11 +273,11 @@ export default function ThisOrThat() {
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => choose(oi)}
-                className="group relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-7 transition hover:border-white/25 hover:bg-white/[0.08]"
+                className="group relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-7 transition hover:border-white/25 hover:bg-white/[0.08]"
               >
                 <span className="text-4xl">{oi === 0 ? emojiFor(index, 0) : emojiFor(index, 1)}</span>
                 <span className="text-[14px] font-semibold">{option.label}</span>
-                <span className="text-[10px] uppercase tracking-[0.18em] text-cream/25">pick me</span>
+                <span className="text-[10px] uppercase tracking-[0.18em] text-cream/55">pick me</span>
                 <span
                   className="absolute inset-x-0 bottom-0 h-[2px] w-0 transition-all duration-300 group-hover:w-full"
                   style={{ background: accent }}
@@ -287,7 +287,7 @@ export default function ThisOrThat() {
           </div>
         </motion.div>
       </AnimatePresence>
-      <p className="mt-5 text-center text-[11px] text-cream/30">No wrong answers. Only revealing ones.</p>
+      <p className="mt-5 text-center text-[11px] text-cream/60">No wrong answers. Only revealing ones.</p>
     </FormPanel>
   );
 }

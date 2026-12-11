@@ -9,7 +9,7 @@ import { intBetween, makeRng, pick, titleCase } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#22d3ee";
+const accent = "#fbbf24";
 
 const powers: Array<{ power: string; catch: string }> = [
   { power: "Pause time when you're already late", catch: "Only while nobody is watching. Someone is always watching." },
@@ -110,33 +110,36 @@ export default function Superpower() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Hero file</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Hero file</p>
             <dl className="mt-3 space-y-2.5 text-[12.5px]">
-              <div className="flex justify-between gap-4 border-b border-white/8 pb-2">
-                <dt className="text-cream/35">Name</dt>
-                <dd className="text-cyan-200">{result.heroName}</dd>
+              <div className="flex justify-between gap-4 border-b border-white/12 pb-2">
+                <dt className="text-cream/55">Name</dt>
+                <dd style={{ color: accent }}>{result.heroName}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-white/8 pb-2">
-                <dt className="text-cream/35">First use</dt>
+              <div className="flex justify-between gap-4 border-b border-white/12 pb-2">
+                <dt className="text-cream/55">First use</dt>
                 <dd className="max-w-[60%] text-right text-cream/65">{result.firstUse}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-cream/35">Nemesis</dt>
+                <dt className="text-cream/55">Nemesis</dt>
                 <dd className="text-cream/65">{result.nemesis}</dd>
               </div>
             </dl>
           </div>
-          <div className="rounded-3xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">Reality check</p>
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Reality check</p>
             <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">
               A {result.rating}/100 rating feels harsh, but the side effect is doing a lot of heavy lifting. You're
               still the most useful person in a minor emergency.
             </p>
             <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-cyan-200" style={{ width: `${result.rating}%` }} />
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${result.rating}%`, background: `linear-gradient(90deg, ${accent}80, ${accent})` }}
+              />
             </div>
-            <p className="mt-3 text-[11px] text-cream/30">Origin story: you were just trying to get through a Tuesday.</p>
+            <p className="mt-3 text-[11px] text-cream/60">Origin story: you were just trying to get through a Tuesday.</p>
           </div>
         </div>
       </ResultStage>

@@ -190,8 +190,30 @@ export function ShareCard({
           color: soft,
         }}
       >
-        <span style={{ color: tone === "paper" ? "#7c2d12" : `${accent}dd` }}>zaho.app/g/{slug}</span>
-        <span>made for the group chat</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              padding: "11px 22px",
+              borderRadius: 999,
+              background: tone === "paper" ? "#151018" : accent,
+              color: tone === "paper" ? "#f7f2e9" : "#0a0810",
+              fontWeight: 800,
+              fontSize: 22,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              lineHeight: 1,
+            }}
+          >
+            Try yours <span style={{ fontSize: 22, lineHeight: 0.8 }}>→</span>
+          </span>
+          <span style={{ color: tone === "paper" ? "#7c2d12" : "#f7f2e9e6", fontWeight: 700, fontSize: 28 }}>
+            zaho.app/g/{slug}
+          </span>
+        </div>
+        <span style={{ fontSize: 17 }}>made for the group chat</span>
       </div>
     </div>
   );

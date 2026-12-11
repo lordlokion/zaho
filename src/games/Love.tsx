@@ -112,12 +112,12 @@ export default function Love() {
           </ShareCard>
         }
       >
-        <div className="mt-8 rounded-3xl border border-white/8 bg-white/[0.02] p-5">
+        <div className="mt-8 rounded-3xl border border-white/12 bg-white/[0.03] p-6">
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">the breakdown</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">the breakdown</p>
               <h3 className="display mt-1 text-2xl">
-                {shown}% <span className="text-cream/30">· {result.title}</span>
+                {shown}% <span className="ml-2 text-cream/55">· {result.title}</span>
               </h3>
             </div>
             <span className="text-2xl">📈</span>
@@ -127,11 +127,11 @@ export default function Love() {
             <StatBar label="Chaos" value={result.chaos} accent={accent} />
             <StatBar label="Longevity" value={result.longevity} accent={accent} />
           </div>
-          <div className="mt-5 border-t border-white/8 pt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/35">your shared evidence</p>
+          <div className="mt-5 border-t border-white/12 pt-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">your shared evidence</p>
             <ul className="mt-2.5 space-y-1.5">
               {result.receipt.map((item) => (
-                <li key={item} className="flex items-start gap-2 text-[12.5px] text-cream/55">
+                <li key={item} className="flex items-start gap-2 text-[12.5px] text-cream/70">
                   <span className="mt-1.5 size-1 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
                   {item}
                 </li>
@@ -139,7 +139,7 @@ export default function Love() {
             </ul>
           </div>
         </div>
-        <p className="mt-4 text-center text-[11px] leading-relaxed text-cream/30">
+        <p className="mt-4 text-center text-[11px] leading-relaxed text-cream/60">
           Send this link to {b.trim() || "them"} and watch the read receipt do its thing.
         </p>
       </ResultStage>

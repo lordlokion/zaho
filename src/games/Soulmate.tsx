@@ -10,7 +10,7 @@ import { key, makeRng, pick } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#c084fc";
+const accent = "#fb7185";
 
 const places = [
   "on a delayed flight you almost didn't take",
@@ -152,15 +152,15 @@ export default function Soulmate() {
             { label: "When it happens", value: result.month, emoji: "🗓️" },
             { label: "Second letter", value: result.second, emoji: "🔤" },
           ].map((item) => (
-            <div key={item.label} className="rounded-3xl border border-white/8 bg-white/[0.02] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cream/35">{item.label}</p>
+            <div key={item.label} className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cream/55">{item.label}</p>
               <p className="mt-2 flex items-start gap-2 text-[13px] leading-relaxed text-cream/70">
                 <span>{item.emoji}</span> {item.value}
               </p>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-center text-[12px] leading-relaxed text-cream/35">
+        <p className="mt-4 text-center text-[12px] leading-relaxed text-cream/55">
           Their name is probably <span className="text-fuchsia-300">{result.nameShape}…</span> or not. The universe is
           mysterious. Your group chat is not.
         </p>

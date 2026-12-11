@@ -27,5 +27,8 @@ export function clearParams() {
 
 export function shareUrl(path?: string): string {
   if (typeof window === "undefined") return "https://zaho.app";
-  return new URL(path ?? window.location.pathname, window.location.origin).toString();
+  // Keep the result params: a shared link must reopen the same card, not the
+  // empty form. Explicit paths are used as-is.
+  const target = path ?? `${window.location.pathname}${window.location.search}`;
+  return new URL(target, window.location.origin).toString();
 }
