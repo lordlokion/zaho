@@ -5,6 +5,7 @@ import { ArrowRight, Check, Download, Facebook, Instagram, LinkIcon, Share, What
 import { CARD_HEIGHT, CARD_WIDTH } from "@/components/ShareCard";
 import { cardToBlob, copyText, downloadBlob, shareImage } from "@/lib/share";
 import { markPlayed } from "@/lib/played";
+import { bumpStreak } from "@/lib/streak";
 import { shareUrl } from "@/lib/url";
 import type { ReactNode } from "react";
 
@@ -49,6 +50,7 @@ export function ResultStage({
 
   useEffect(() => {
     markPlayed(slug);
+    bumpStreak();
   }, [slug]);
 
   const href = shareUrl();
@@ -144,8 +146,8 @@ export function ResultStage({
       <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
         <div ref={frameRef} className="relative mx-auto w-full max-w-[560px] lg:col-span-7 lg:max-w-[380px]">
           <div
-            className="relative overflow-hidden rounded-3xl border border-white/12 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
-            style={{ height: CARD_HEIGHT * scale, background: "var(--color-ink)" }}
+            className="relative overflow-hidden rounded-3xl border border-ink/12 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
+            style={{ height: CARD_HEIGHT * scale, background: "var(--color-paper)" }}
           >
             <div
               style={{
@@ -178,7 +180,7 @@ export function ResultStage({
             className="flex-col gap-0.5 px-2"
           >
             <Download className="size-4" />
-            <span className="text-[10px] font-medium tracking-wide text-cream/65">Save</span>
+            <span className="text-[10px] font-medium tracking-wide text-ink/65">Save</span>
           </Btn>
           <Btn
             variant="soft"
@@ -189,7 +191,7 @@ export function ResultStage({
             className="flex-col gap-0.5 px-2"
           >
             {message?.good && busy === null ? <Check className="size-4 text-success" /> : <LinkIcon className="size-4" />}
-            <span className="text-[10px] font-medium tracking-wide text-cream/65">Link</span>
+            <span className="text-[10px] font-medium tracking-wide text-ink/65">Link</span>
           </Btn>
           <Btn
             variant="soft"
@@ -200,7 +202,7 @@ export function ResultStage({
             className="flex-col gap-0.5 px-2"
           >
             <Facebook className="size-4" />
-            <span className="text-[10px] font-medium tracking-wide text-cream/65">Facebook</span>
+            <span className="text-[10px] font-medium tracking-wide text-ink/65">Facebook</span>
           </Btn>
           <Btn
             variant="soft"
@@ -211,18 +213,18 @@ export function ResultStage({
             className="flex-col gap-0.5 px-2"
           >
             <Whatsapp className="size-4" />
-            <span className="text-[10px] font-medium tracking-wide text-cream/65">WhatsApp</span>
+            <span className="text-[10px] font-medium tracking-wide text-ink/65">WhatsApp</span>
           </Btn>
         </div>
 
         <button
           type="button"
           onClick={onAgain}
-          className="group flex w-full items-center justify-between gap-3 rounded-2xl border px-6 py-4 text-left transition hover:bg-white/[0.05]"
+          className="group flex w-full items-center justify-between gap-3 rounded-2xl border px-6 py-4 text-left transition hover:bg-ink/[0.05]"
           style={{ borderColor: `${accent}55`, background: `${accent}10` }}
         >
           <span className="min-w-0">
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/70">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/70">
               make your own card
             </span>
             <span className="display block truncate text-xl" style={{ color: accent }}>
@@ -233,11 +235,11 @@ export function ResultStage({
         </button>
 
         <div className="flex items-center justify-between gap-3 px-1">
-          <p className="inline-flex items-center gap-1.5 text-[11px] text-cream/65">
+          <p className="inline-flex items-center gap-1.5 text-[11px] text-ink/65">
             <Instagram className="size-3.5" />
             story + feed ready
           </p>
-          <p className="text-[11px] text-cream/65">caption + “Try yours” link</p>
+          <p className="text-[11px] text-ink/65">caption + “Try yours” link</p>
         </div>
 
         {message && <Notice tone={message.good ? "good" : "neutral"}>{message.text}</Notice>}

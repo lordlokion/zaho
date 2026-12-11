@@ -58,8 +58,10 @@ export function useCountUp(target: number, duration = 1100) {
   return value;
 }
 
-/** Mount-only URL params, for reproducible share links. */
-export function useMountParams(keys: string[]) {
+/** Mount-only URL params, for reproducible share links.
+ *  Required keys must all exist; optional keys are included when present, so
+ *  old share links (names only) still open a result with sensible defaults. */
+export function useMountParams(keys: string[], optionalKeys: string[] = []) {
   const [params] = useState(() => {
     if (typeof window === "undefined") return null;
     const p = new URLSearchParams(window.location.search);
@@ -68,6 +70,10 @@ export function useMountParams(keys: string[]) {
       const v = p.get(k);
       if (!v?.trim()) return null;
       out[k] = v;
+    }
+    for (const k of optionalKeys) {
+      const v = p.get(k);
+      if (v?.trim()) out[k] = v;
     }
     return out;
   });

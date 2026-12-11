@@ -14,7 +14,7 @@ export function GameShell({ game, children }: { game: GameMeta; children: ReactN
       <div className="mb-12 flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-[12px] font-medium text-cream/65 transition hover:text-cream"
+          className="inline-flex items-center gap-2 text-[12px] font-medium text-ink/65 transition hover:text-ink"
         >
           <ArrowLeft className="size-4" />
           all 20 apps
@@ -27,7 +27,7 @@ export function GameShell({ game, children }: { game: GameMeta; children: ReactN
           <EmojiTile emoji={game.emoji} accent={game.accent} size="lg" />
           <div>
             <h1 className="display text-[34px] leading-[1.02] sm:text-[52px]">{game.title}</h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-cream/70">{game.tagline}</p>
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-ink/70">{game.tagline}</p>
           </div>
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -61,26 +61,26 @@ function MoreApps({ current }: { current: string }) {
   const start = games.findIndex((g) => g.slug === current) + 1;
   const picks = [0, 1, 2].map((i) => games[(start + i) % games.length]);
   return (
-    <section className="mt-24 border-t border-white/12 pt-12">
-      <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-cream/70">Keep going</p>
+    <section className="mt-24 border-t border-ink/12 pt-12">
+      <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-ink/70">Keep going</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {picks.map((item) => {
           return (
             <Link
               key={item.slug}
               to={`/g/${item.slug}`}
-              className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] p-4 transition hover:border-white/20 hover:bg-white/[0.06]"
+              className="group flex min-w-0 items-center gap-3 rounded-2xl border border-ink/12 bg-ink/[0.04] p-4 transition hover:border-ink/20 hover:bg-ink/[0.06]"
             >
               <EmojiTile emoji={item.emoji} accent={item.accent} size="sm" />
               <span className="min-w-0">
-                <span className="block truncate text-[13px] font-medium text-cream/85">{item.title}</span>
-                <span className="block truncate text-[11px] text-cream/70">{item.tagline}</span>
+                <span className="block truncate text-[13px] font-medium text-ink/85">{item.title}</span>
+                <span className="block truncate text-[11px] text-ink/70">{item.tagline}</span>
               </span>
             </Link>
           );
         })}
       </div>
-      <p className="mt-8 text-center text-[11px] text-cream/65">
+      <p className="mt-8 text-center text-[11px] text-ink/65">
         Everything is calculated on your device. Nothing is uploaded, stored, or sold.
       </p>
     </section>

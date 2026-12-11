@@ -10,7 +10,7 @@ import { celebrate } from "@/lib/celebrate";
 import { pct, tally, type Question } from "@/lib/tally";
 import { clearParams, setParams } from "@/lib/url";
 
-const accent = "#c084fc";
+const accent = "#6D28D9";
 
 type CharId = "nova" | "kaito" | "mira" | "onyx" | "luma" | "tofu" | "sable" | "pip";
 
@@ -244,38 +244,56 @@ export default function Character() {
           <ShareCard accent={accent} emoji="🎭" index={8} slug="character">
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20, textAlign: "center" }}>
               <CardKicker accent={accent}>your character</CardKicker>
-              <Avatar palette={meta.palette} variant={meta.variant} size={280} />
-              <CardTitle size={60}>{meta.name}</CardTitle>
+              <div
+                style={{
+                  padding: 10,
+                  borderRadius: "50%",
+                  background: `linear-gradient(145deg, ${accent}, #17111f)`,
+                  boxShadow: `8px 8px 0 ${accent}2e`,
+                }}
+              >
+                <Avatar palette={meta.palette} variant={meta.variant} size={400} />
+              </div>
+              <CardTitle size={58}>{meta.name}</CardTitle>
               <CardSub>{meta.role}</CardSub>
-              <div style={{ fontSize: 30, fontStyle: "italic", color: "#f7f2e9cc", maxWidth: 780 }}>“{meta.quote}”</div>
+              <div style={{ fontSize: 30, fontStyle: "italic", color: "#17111fcc", maxWidth: 780 }}>“{meta.quote}”</div>
+              <div style={{ fontSize: 22, color: "#17111f99" }}>Flaw: {meta.flaw}</div>
               <CardSticker accent={accent}>{result.match}% match · {meta.element} element</CardSticker>
             </div>
           </ShareCard>
         }
       >
-        <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Lore</p>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">{meta.bio}</p>
+        <div className="mt-8 flex flex-col items-center gap-5 rounded-3xl border border-ink/12 bg-card/60 p-6 text-center sm:flex-row sm:text-left">
+          <Avatar palette={meta.palette} variant={meta.variant} size={132} />
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">your portrait</p>
+            <h3 className="display mt-1 text-2xl">{meta.name}</h3>
+            <p className="mt-1 text-[12px] text-ink/70">{meta.role} · {meta.element} element</p>
+          </div>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-3xl border border-ink/12 bg-card/60 p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Lore</p>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/65">{meta.bio}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {meta.powers.map((power) => (
-                <span key={power} className="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[10.5px] text-cream/75">
+                <span key={power} className="rounded-full border border-ink/12 bg-ink/[0.05] px-2.5 py-1 text-[10.5px] text-ink/75">
                   ✦ {power}
                 </span>
               ))}
             </div>
-            <p className="mt-3 text-[12px] text-cream/60">
-              <span className="text-cream/70">Flaw:</span> {meta.flaw}
+            <p className="mt-3 text-[12px] text-ink/70">
+              <span className="text-ink/70">Flaw:</span> {meta.flaw}
             </p>
           </div>
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Your alignment</p>
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Your alignment</p>
             <div className="mt-3 space-y-3">
               {result.bars.map((bar) => (
                 <StatBar key={bar.label} label={bar.label} value={bar.value} accent={accent} />
               ))}
             </div>
-            <p className="mt-4 text-[12px] leading-relaxed text-cream/55">
+            <p className="mt-4 text-[12px] leading-relaxed text-ink/65">
               Portrait generated on your device. No stock photos, no copyright, no problem.
             </p>
           </div>
@@ -289,7 +307,7 @@ export default function Character() {
   return (
     <FormPanel accent={accent}>
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/60">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/70">
           Scene {answers.length + 1} / {questions.length}
         </p>
         <Dots count={questions.length} active={answers.length} accent={accent} />
@@ -313,7 +331,7 @@ export default function Character() {
                 className="h-auto justify-start rounded-2xl px-4 py-3.5 text-left font-medium"
               >
                 <span className="flex w-full items-center gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-md border border-white/12 text-[10px] text-cream/60">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md border border-ink/12 text-[10px] text-ink/70">
                     {String.fromCharCode(65 + i)}
                   </span>
                   <span className="text-[13.5px] leading-snug">{option.label}</span>

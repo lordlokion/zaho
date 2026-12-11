@@ -6,7 +6,7 @@ export function NotFound() {
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
       <Chip className="mb-6">404 · wrong app, right vibe</Chip>
       <h1 className="display max-w-lg text-4xl sm:text-5xl">This one doesn't exist. Yet.</h1>
-      <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/65">
+      <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink/65">
         You found a link to nowhere. That's either a bug or a sign. Either way, there are 20 better apps waiting.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">

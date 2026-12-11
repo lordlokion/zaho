@@ -18,7 +18,7 @@ export function FormPanel({
 }) {
   return (
     <div
-      className="relative overflow-hidden rounded-[32px] border border-white/12 bg-ink-card/70 p-6 backdrop-blur-xl sm:p-8"
+      className="relative overflow-hidden rounded-[32px] border border-ink/12 bg-card/70 p-6 backdrop-blur-xl sm:p-8"
       style={{ "--accent": accent } as CSSProperties}
     >
       <div
@@ -28,7 +28,7 @@ export function FormPanel({
       {(title || subtitle) && (
         <div className="relative mb-6">
           {title && <h2 className="display text-[22px]">{title}</h2>}
-          {subtitle && <p className="mt-2 text-[13px] leading-[1.7] text-cream/65">{subtitle}</p>}
+          {subtitle && <p className="mt-2 text-[13px] leading-[1.7] text-ink/65">{subtitle}</p>}
         </div>
       )}
       <div className="relative">{children}</div>
@@ -49,9 +49,9 @@ export function Scanning({ lines = [], accent }: { lines?: string[]; accent: str
   const current = lines[index] ?? "Consulting the vibes…";
 
   return (
-    <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[32px] border border-white/12 bg-white/[0.03] px-6 py-16 text-center">
+    <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[32px] border border-ink/12 bg-ink/[0.03] px-6 py-16 text-center">
       <div className="relative grid size-24 place-items-center">
-        <span className="absolute inset-0 rounded-full border border-white/12" />
+        <span className="absolute inset-0 rounded-full border border-ink/12" />
         <motion.span
           className="absolute inset-0 rounded-full border-2 border-transparent"
           style={{ borderTopColor: accent, borderRightColor: `${accent}55` }}
@@ -71,19 +71,19 @@ export function Scanning({ lines = [], accent }: { lines?: string[]; accent: str
         key={current}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mt-8 max-w-xs text-[13px] font-medium text-cream/75"
+        className="mt-8 max-w-xs text-[13px] font-medium text-ink/75"
       >
         {current}
       </motion.p>
 
-      <div className="mt-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-cream/70">
+      <div className="mt-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-ink/70">
         <Spinner accent={accent} /> calculating
       </div>
 
-      <div className="mt-6 h-1 w-44 overflow-hidden rounded-full bg-white/12">
+      <div className="mt-6 h-1 w-44 overflow-hidden rounded-full bg-ink/12">
         <motion.div
           className="h-full rounded-full"
-          style={{ background: `linear-gradient(90deg, ${accent}, #ffffff88)` }}
+          style={{ background: `linear-gradient(90deg, ${accent}, #17111f)` }}
           initial={{ width: "6%" }}
           animate={{ width: "94%" }}
           transition={{ duration: 1.25, ease: "easeOut" }}
@@ -138,7 +138,7 @@ export function DuoForm({
       <Btn type="submit" variant="accent" accent={accent} size="lg" className="w-full" disabled={!valid} arrow>
         {cta}
       </Btn>
-      <p className="text-center text-[11px] text-cream/70">Names are mixed locally. Nothing is saved or sent anywhere.</p>
+      <p className="text-center text-[11px] text-ink/70">Names are mixed locally. Nothing is saved or sent anywhere.</p>
     </form>
   );
 }
@@ -169,7 +169,7 @@ export function SoloForm({
       <Btn type="submit" variant="accent" accent={accent} size="lg" className="w-full" disabled={disabled} arrow>
         {cta}
       </Btn>
-      <p className="text-center text-[11px] text-cream/70">{note ?? "Runs on your device. Nothing is uploaded."}</p>
+      <p className="text-center text-[11px] text-ink/70">{note ?? "Runs on your device. Nothing is uploaded."}</p>
     </form>
   );
 }

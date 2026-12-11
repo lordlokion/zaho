@@ -10,7 +10,7 @@ import { ageFromBirthday, hash, makeRng, pick } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#c084fc";
+const accent = "#6D28D9";
 
 const auras = [
   { color: "Violet", meaning: "Mysterious Energy", from: "#7c3aed", to: "#e879f9", traits: ["magnetic", "private", "slightly feral"], planet: "the moon" },
@@ -112,8 +112,8 @@ export default function Aura() {
         caption={`My aura is ${result.color} ${result.color === "Violet" ? "💜" : "✨"} — ${result.meaning}. What's yours? zaho.app`}
         onAgain={restart}
         card={
-          <ShareCard accent={result.to} emoji="🪻" index={7} slug="aura">
-            <CardKicker accent={result.to}>aura reading</CardKicker>
+          <ShareCard accent={accent} emoji="🪻" index={7} slug="aura">
+            <CardKicker accent={accent}>aura reading</CardKicker>
             <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
               <div
                 style={{
@@ -128,7 +128,7 @@ export default function Aura() {
               />
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <CardTitle size={76}>{result.color} Aura</CardTitle>
-                <div style={{ fontSize: 32, color: "#f7f2e9aa" }}>{result.meaning}</div>
+                <div style={{ fontSize: 32, color: "#17111f99" }}>{result.meaning}</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
                   {result.traits.map((trait) => (
                     <span
@@ -138,7 +138,7 @@ export default function Aura() {
                         padding: "8px 14px",
                         borderRadius: 999,
                         border: `1px solid ${result.to}44`,
-                        color: "#f7f2e9bb",
+                        color: "#17111f99",
                       }}
                     >
                       {trait}
@@ -147,33 +147,33 @@ export default function Aura() {
                 </div>
               </div>
             </div>
-            <CardSticker accent={result.to}>aura age: {result.auraAge}</CardSticker>
-            <div style={{ fontSize: 26, lineHeight: 1.4, color: "#f7f2e9aa" }}>{result.note}</div>
+            <CardSticker accent={accent}>aura age: {result.auraAge}</CardSticker>
+            <div style={{ fontSize: 26, lineHeight: 1.4, color: "#17111f99" }}>{result.note}</div>
           </ShareCard>
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6 sm:col-span-1">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Aura age</p>
-            <p className="display mt-2 text-4xl" style={{ color: result.to }}>
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6 sm:col-span-1">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Aura age</p>
+            <p className="display mt-2 text-4xl" style={{ color: accent }}>
               {result.auraAge}
             </p>
-            <p className="mt-1 text-[11.5px] text-cream/60">{birthday ? `Your actual age is a rumour.` : "Add a birthday for a scarily specific number."}</p>
+            <p className="mt-1 text-[11.5px] text-ink/70">{birthday ? `Your actual age is a rumour.` : "Add a birthday for a scarily specific number."}</p>
             <div className="mt-4 flex items-center gap-2">
               <span className="h-2 flex-1 rounded-full" style={{ background: `linear-gradient(90deg, ${result.from}, ${result.to})` }} />
-              <span className="text-[10px] uppercase tracking-[0.16em] text-cream/60">aura</span>
+              <span className="text-[10px] uppercase tracking-[0.16em] text-ink/70">aura</span>
             </div>
           </div>
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Charges you</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-cream/65">{result.charge}</p>
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Charges you</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-ink/65">{result.charge}</p>
           </div>
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Drains you</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-cream/65">{result.drain}</p>
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Drains you</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-ink/65">{result.drain}</p>
           </div>
         </div>
-        <p className="mt-4 text-center text-[11px] text-cream/60">Your aura color is {result.color.toLowerCase()} because of math. Very serious math.</p>
+        <p className="mt-4 text-center text-[11px] text-ink/70">Your aura color is {result.color.toLowerCase()} because of math. Very serious math.</p>
       </ResultStage>
     );
   }

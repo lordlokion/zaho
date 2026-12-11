@@ -9,7 +9,7 @@ import { intBetween, makeRng, pick, titleCase } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#fbbf24";
+const accent = "#C2410C";
 
 const prefixes = ["Shadow", "Crimson", "Null", "Velvet", "Static", "Obsidian", "Neon", "Midnight", "Iron", "Glass", "Void", "Ashen"];
 const suffixes = ["King", "Wraith", "Monarch", "Saint", "Harbinger", "Protocol", "Vandal", "Sovereign", "Echo", "Reaper"];
@@ -114,7 +114,7 @@ export default function Villain() {
             emoji="🖤"
             index={15}
             slug="villain"
-            background="radial-gradient(80% 60% at 20% 0%, #ef444455 0%, transparent 55%), radial-gradient(80% 70% at 100% 100%, #7f1d1d55 0%, transparent 60%), linear-gradient(165deg, #140b0e 0%, #0a0709 60%, #050304 100%)"
+            background="radial-gradient(80% 60% at 20% 0%, #ef444433 0%, transparent 55%), radial-gradient(80% 70% at 100% 100%, #7f1d1d22 0%, transparent 60%), linear-gradient(165deg, #fffaf1 0%, #f6ebdc 60%, #efe0cf 100%)"
           >
             <CardKicker accent={accent}>villain identity</CardKicker>
             <div
@@ -123,7 +123,7 @@ export default function Villain() {
                 fontSize: result.villain.length > 18 ? 82 : 100,
                 lineHeight: 0.94,
                 letterSpacing: "-0.02em",
-                color: "#f7f2e9",
+                color: "#17111f",
               }}
             >
               {result.villain}
@@ -142,19 +142,19 @@ export default function Villain() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Full origin story</p>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Full origin story</p>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/65">
               Once known simply as <span className="text-red-200">{result.name}</span>, they {result.origin}. Now
               operating from {result.lair}, with {result.minions} minions and a plan to {result.plan}.
             </p>
-            <p className="mt-3 text-[12px] text-cream/60">
+            <p className="mt-3 text-[12px] text-ink/70">
               The hero of this story has not been located. They're probably on their phone.
             </p>
           </div>
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Opening monologue</p>
-            <p className="mt-2 font-serif text-xl leading-snug text-cream/85">
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Opening monologue</p>
+            <p className="mt-2 font-serif text-xl leading-snug text-ink/85">
               “You think you know chaos? I invented the 'we need to talk' text.”
             </p>
             <div className="mt-4 flex flex-wrap gap-1.5">

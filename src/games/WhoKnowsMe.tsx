@@ -4,7 +4,7 @@ export default function WhoKnowsMe() {
   return (
     <QuizBuilder
       kind="wkm"
-      accent="#38bdf8"
+      accent="#0E7490"
       title="Build a quiz about yourself"
       subtitle="Three questions is enough to separate the real friends from the people who just react to your stories. Edit the examples, add your own, send the link."
       cta="Create my quiz link"

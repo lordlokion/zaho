@@ -8,7 +8,7 @@ import { celebrate } from "@/lib/celebrate";
 import { titleCase } from "@/lib/seed";
 import { clearParams } from "@/lib/url";
 
-const accent = "#38bdf8";
+const accent = "#0E7490";
 
 type Stage = "setup" | "handoff" | "guess" | "reveal" | "result";
 
@@ -136,16 +136,16 @@ export default function GuessAge() {
           </ShareCard>
         }
       >
-        <div className="mt-8 rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The evidence</p>
+        <div className="mt-8 rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">The evidence</p>
           {guesses.length === 0 ? (
-            <p className="mt-2 text-[13px] text-cream/65">No guesses recorded. The card is still shareable, but the story is weaker.</p>
+            <p className="mt-2 text-[13px] text-ink/65">No guesses recorded. The card is still shareable, but the story is weaker.</p>
           ) : (
             <ul className="mt-3 space-y-2">
               {guesses.map((g, i) => (
-                <li key={i} className="flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] px-3 py-2 text-[12.5px]">
-                  <span className="text-cream/65">Guesser {i + 1}</span>
-                  <span className="text-cream/80">guessed {g.value}</span>
+                <li key={i} className="flex items-center justify-between rounded-xl border border-ink/12 bg-ink/[0.04] px-3 py-2 text-[12.5px]">
+                  <span className="text-ink/65">Guesser {i + 1}</span>
+                  <span className="text-ink/80">guessed {g.value}</span>
                   <span className={g.diff === 0 ? "text-success" : "text-danger"}>
                     {g.diff === 0 ? "exact" : g.diff > 0 ? `+${g.diff}` : g.diff}
                   </span>
@@ -153,7 +153,7 @@ export default function GuessAge() {
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[11px] leading-relaxed text-cream/60">
+          <p className="mt-3 text-[11px] leading-relaxed text-ink/70">
             Photos and guesses stay on this device. Nothing is uploaded, and the card is the only thing that leaves.
           </p>
         </div>
@@ -164,12 +164,12 @@ export default function GuessAge() {
   if (stage === "handoff") {
     return (
       <div className="mx-auto max-w-lg">
-        <div className="relative overflow-hidden rounded-[32px] border border-white/12 bg-ink-card/80 p-6 text-center sm:p-8">
+        <div className="relative overflow-hidden rounded-[32px] border border-ink/12 bg-card/80 p-6 text-center sm:p-8">
           <div className="pointer-events-none absolute inset-x-0 -top-20 mx-auto size-56 rounded-full blur-3xl" style={{ backgroundColor: `${accent}22` }} />
           <div className="relative">
             <div className="mx-auto grid size-20 place-items-center rounded-3xl text-4xl" style={{ backgroundColor: `${accent}22` }}>📱</div>
             <h2 className="display mt-5 text-2xl sm:text-3xl">Pass the phone.</h2>
-            <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-cream/65">
+            <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-ink/65">
               Everyone guesses {titleCase(name)}'s age. The answer stays hidden until they commit. No take-backs.
             </p>
             <Btn variant="accent" accent={accent} size="lg" className="mt-6 w-full" onClick={() => setStage("guess")} arrow>
@@ -179,12 +179,12 @@ export default function GuessAge() {
               <button
                 type="button"
                 onClick={finish}
-                className="mt-4 text-[12px] text-cream/60 underline decoration-white/20 underline-offset-4 transition hover:text-cream"
+                className="mt-4 text-[12px] text-ink/70 underline decoration-ink/20 underline-offset-4 transition hover:text-ink"
               >
                 Finish and see the card ({guesses.length} guess{guesses.length === 1 ? "" : "es"})
               </button>
             )}
-            <p className="mt-4 text-[10.5px] text-cream/55">One device. One big reveal. Zero data collection.</p>
+            <p className="mt-4 text-[10.5px] text-ink/65">One device. One big reveal. Zero data collection.</p>
           </div>
         </div>
       </div>
@@ -216,7 +216,7 @@ export default function GuessAge() {
           <button
             type="button"
             onClick={() => setStage("handoff")}
-            className="mt-4 w-full text-center text-[11px] text-cream/60 underline decoration-white/15 underline-offset-4"
+            className="mt-4 w-full text-center text-[11px] text-ink/70 underline decoration-ink/15 underline-offset-4"
           >
             back to handoff
           </button>
@@ -229,11 +229,11 @@ export default function GuessAge() {
     const v = verdict(last.diff);
     return (
       <div className="mx-auto max-w-lg">
-        <div className="relative overflow-hidden rounded-[32px] border border-white/12 bg-ink-card/80 p-6 text-center sm:p-8">
+        <div className="relative overflow-hidden rounded-[32px] border border-ink/12 bg-card/80 p-6 text-center sm:p-8">
           <div className="pointer-events-none absolute inset-x-0 -top-20 mx-auto size-56 rounded-full blur-3xl" style={{ backgroundColor: `${accent}22` }} />
           <div className="relative">
             <div className="text-5xl">{v.emoji}</div>
-            <p className="mt-4 text-[11px] uppercase tracking-[0.24em] text-cream/55">the truth</p>
+            <p className="mt-4 text-[11px] uppercase tracking-[0.24em] text-ink/65">the truth</p>
             <motion.p
               initial={{ scale: 0.7, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -242,8 +242,8 @@ export default function GuessAge() {
             >
               {real}
             </motion.p>
-            <p className="mt-2 text-[13px] text-cream/70">
-              They guessed <span className="text-cream">{last.value}</span>. {v.text}
+            <p className="mt-2 text-[13px] text-ink/70">
+              They guessed <span className="text-ink">{last.value}</span>. {v.text}
             </p>
             <div className="mt-6 grid gap-2">
               <Btn variant="soft" onClick={() => { setGuess(""); setStage("handoff"); }}>
@@ -253,7 +253,7 @@ export default function GuessAge() {
                 Finish and make the card
               </Btn>
             </div>
-            <p className="mt-3 text-[10.5px] text-cream/55">No spoilers. The next person gets the same blank slate.</p>
+            <p className="mt-3 text-[10.5px] text-ink/65">No spoilers. The next person gets the same blank slate.</p>
           </div>
         </div>
       </div>
@@ -265,14 +265,14 @@ export default function GuessAge() {
       <div className="flex items-center gap-4">
         <div className="relative">
           {photo ? (
-            <img src={photo} alt="" className="size-20 rounded-2xl border border-white/12 object-cover" />
+            <img src={photo} alt="" className="size-20 rounded-2xl border border-ink/12 object-cover" />
           ) : (
-            <div className="grid size-20 place-items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.03] text-2xl">🫣</div>
+            <div className="grid size-20 place-items-center rounded-2xl border border-dashed border-ink/15 bg-ink/[0.03] text-2xl">🫣</div>
           )}
         </div>
         <div className="flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/65">Photo</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-cream/60">Optional. Stays in this tab, never uploaded.</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/65">Photo</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-ink/70">Optional. Stays in this tab, never uploaded.</p>
           <div className="mt-2 flex gap-2">
             <Btn variant="soft" size="sm" onClick={() => fileRef.current?.click()}>
               {photo ? "Change" : "Upload"}
@@ -312,7 +312,7 @@ export default function GuessAge() {
       <Btn variant="accent" accent={accent} size="lg" className="mt-4 w-full" onClick={start} disabled={!valid} arrow>
         Start the guessing game
       </Btn>
-      <p className="mt-2 text-center text-[11px] text-cream/60">Pass-the-phone mode · 1 device · no votes stored</p>
+      <p className="mt-2 text-center text-[11px] text-ink/70">Pass-the-phone mode · 1 device · no votes stored</p>
     </FormPanel>
   );
 }

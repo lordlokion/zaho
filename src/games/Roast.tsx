@@ -9,7 +9,7 @@ import { intBetween, makeRng, pick, titleCase } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#fbbf24";
+const accent = "#C2410C";
 
 const roasts = [
   "your screen time is longer than your CV",
@@ -114,20 +114,20 @@ export default function Roast() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Roast report</p>
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Roast report</p>
             <div className="mt-3 space-y-3">
               <StatBar label="Spice" value={result.intensity} accent={accent} />
               <StatBar label="Accuracy" value={result.accuracy} accent={accent} />
             </div>
-            <p className="mt-4 text-[12px] leading-relaxed text-cream/60">
+            <p className="mt-4 text-[12px] leading-relaxed text-ink/70">
               This is affection with better pacing. Nobody is actually mad.
             </p>
           </div>
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Suggested response</p>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-cream/70">{result.comeback}</p>
-            <p className="mt-4 text-[11px] text-cream/60">Or just send them this card. It's more efficient.</p>
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Suggested response</p>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/70">{result.comeback}</p>
+            <p className="mt-4 text-[11px] text-ink/70">Or just send them this card. It's more efficient.</p>
           </div>
         </div>
       </ResultStage>

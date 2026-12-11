@@ -10,7 +10,7 @@ import { makeRng } from "@/lib/seed";
 import { pct, tally, type Question } from "@/lib/tally";
 import { clearParams, setParams } from "@/lib/url";
 
-const accent = "#c084fc";
+const accent = "#6D28D9";
 
 type ArchId = "overthinker" | "sunshine" | "romantic" | "therapist" | "main" | "introvert" | "menace" | "golden";
 
@@ -221,8 +221,8 @@ export default function Personality() {
                 display: "grid",
                 placeItems: "center",
                 fontSize: 120,
-                background: `radial-gradient(120% 120% at 20% 0%, ${accent}66, #ffffff08 70%)`,
-                border: "1px solid #ffffff1f",
+                background: `radial-gradient(120% 120% at 20% 0%, ${accent}66, #17111f08 70%)`,
+                border: "1px solid #17111f1f",
                 boxShadow: `0 30px 80px -30px ${accent}aa`,
               }}
             >
@@ -235,25 +235,25 @@ export default function Personality() {
         }
       >
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">The read</p>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-cream/65">{result.meta.line}</p>
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">The read</p>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/65">{result.meta.line}</p>
             <div className="mt-4 space-y-3">
               {result.bars.map((bar) => (
                 <StatBar key={bar.label} label={bar.label} value={bar.value} accent={accent} />
               ))}
             </div>
           </div>
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">Also true</p>
-            <ul className="mt-2.5 space-y-2 text-[12.5px] leading-relaxed text-cream/70">
+          <div className="rounded-3xl border border-ink/12 bg-ink/[0.04] p-6">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">Also true</p>
+            <ul className="mt-2.5 space-y-2 text-[12.5px] leading-relaxed text-ink/70">
               <li className="flex gap-2"><span className="mt-1.5 size-1 shrink-0 rounded-full bg-brand-2" />{result.meta.redFlag}</li>
               <li className="flex gap-2"><span className="mt-1.5 size-1 shrink-0 rounded-full bg-brand-2" />{result.meta.people}</li>
               <li className="flex gap-2"><span className="mt-1.5 size-1 shrink-0 rounded-full bg-brand-2" />You're 1% {result.runnerUp.title.toLowerCase()} on a bad day.</li>
             </ul>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {result.meta.traits.map((trait) => (
-                <span key={trait} className="rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[10.5px] text-cream/65">
+                <span key={trait} className="rounded-full border border-ink/12 bg-ink/5 px-2.5 py-1 text-[10.5px] text-ink/65">
                   {trait}
                 </span>
               ))}
@@ -269,7 +269,7 @@ export default function Personality() {
   return (
     <FormPanel accent={accent}>
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/60">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/70">
           Question {answers.length + 1} / {questions.length}
         </p>
         <Dots count={questions.length} active={answers.length} accent={accent} />
@@ -284,7 +284,7 @@ export default function Personality() {
           transition={{ duration: 0.22 }}
         >
           <h2 className="display text-2xl sm:text-3xl">{question.q}</h2>
-          {question.hint && <p className="mt-2 text-[12px] text-cream/55">{question.hint}</p>}
+          {question.hint && <p className="mt-2 text-[12px] text-ink/65">{question.hint}</p>}
           <div className="mt-5 grid gap-2">
             {question.options.map((option, i) => (
               <Btn
@@ -295,7 +295,7 @@ export default function Personality() {
                 className="h-auto justify-start rounded-2xl px-4 py-3.5 text-left font-medium"
               >
                 <span className="flex w-full items-center gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-md border border-white/12 text-[10px] text-cream/60">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md border border-ink/12 text-[10px] text-ink/70">
                     {String.fromCharCode(65 + i)}
                   </span>
                   <span className="text-[13.5px] leading-snug">{option.label}</span>

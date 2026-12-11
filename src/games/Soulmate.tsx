@@ -3,14 +3,14 @@ import { motion } from "motion/react";
 import { CardKicker, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
 import { FormPanel, Scanning, SoloForm } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
-import { Field } from "@/components/ui";
+import { ChoiceField, Field } from "@/components/ui";
 import { useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
-import { key, makeRng, pick } from "@/lib/seed";
+import { makeRng, pick } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#fb7185";
+const accent = "#D81B60";
 
 const places = [
   "on a delayed flight you almost didn't take",
@@ -38,44 +38,78 @@ const signs = [
 
 const suffix = ["a", "i", "n", "r", "s", "v", "el", "ia"];
 
+const genders = [
+  { value: "girl", label: "girl" },
+  { value: "boy", label: "boy" },
+  { value: "nonbinary", label: "non-binary" },
+  { value: "none", label: "not saying" },
+];
+
+function prettyGender(value: string): string {
+  return genders.find((g) => g.value === value)?.label ?? "";
+}
+
+function validAge(value: string): boolean {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 13 && n <= 99;
+}
+
 type SoulResult = ReturnType<typeof compute>;
 
-function compute(name: string) {
-  const rng = makeRng(key(name, "soulmate"));
+function compute(name: string, city = "", age = "", gender = "") {
+  const aAge = validAge(age) ? age : "23";
+  const rng = makeRng([name, city, aAge, gender, "soulmate"].join("|"));
   const letters = "ABCDEFGHIJKLMNOPRSTVWZ".split("");
   const first = pick(rng, letters);
   const second = pick(
     rng,
     letters.filter((l) => l !== first),
   );
+  const basePlace = pick(rng, places);
+  const place = city.trim() ? `${basePlace}, probably near ${city.trim()}` : basePlace;
   return {
     first,
     second,
-    place: pick(rng, places),
+    place,
     month: pick(rng, months),
     sign: pick(rng, signs),
     nameShape: `${first}${pick(rng, suffix)}${second.toLowerCase()}`,
     chance: Math.round(72 + rng() * 27),
+    aAge,
+    city: city.trim(),
+    genderLabel: prettyGender(gender),
   };
 }
 
 export default function Soulmate() {
-  const params = useMountParams(["n"]);
+  const params = useMountParams(["n"], ["c", "age", "g"]);
   const [name, setName] = useState(() => params?.n ?? recallValue("name"));
-  const [result, setResult] = useState<SoulResult | null>(params ? compute(params.n) : null);
+  const [city, setCity] = useState(() => params?.c ?? "");
+  const [age, setAge] = useState(() => params?.age ?? "");
+  const [gender, setGender] = useState(() => params?.g ?? "");
+  const [result, setResult] = useState<SoulResult | null>(() =>
+    params ? compute(params.n, params.c, params.age, params.g) : null,
+  );
   const { phase, reveal, reset } = useFlow(params ? "result" : "form");
 
   useEffect(() => {
     if (phase === "result" && result) {
-      setParams({ n: name.trim() });
+      const query: Record<string, string> = { n: name.trim() };
+      if (city.trim()) query.c = city.trim();
+      if (validAge(age)) query.age = age;
+      if (gender) query.g = gender;
+      setParams(query);
       rememberValue("name", name);
     }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const complete = name.trim().length > 0 && city.trim().length > 0 && validAge(age) && Boolean(gender);
+
   const submit = () => {
+    if (!complete) return;
     reveal(() => {
-      setResult(compute(name));
-      celebrate(["#c084fc", "#e879f9", "#a78bfa", "#f0abfc"]);
+      setResult(compute(name, city, age, gender));
+      celebrate(["#D81B60", "#e879f9", "#a78bfa", "#f0abfc"]);
     }, 1550);
   };
 
@@ -100,6 +134,7 @@ export default function Soulmate() {
   }
 
   if (phase === "result" && result) {
+    const identity = [result.aAge, result.city, result.genderLabel].filter(Boolean).join(" · ");
     return (
       <ResultStage
         accent={accent}
@@ -108,12 +143,12 @@ export default function Soulmate() {
         onAgain={restart}
         card={
           <ShareCard accent={accent} emoji="💌" index={3} slug="soulmate">
-            <div className="flex flex-col items-center text-center" style={{ gap: 22 }}>
+            <div className="flex flex-col items-center text-center" style={{ gap: 20 }}>
               <CardKicker accent={accent}>soulmate initial</CardKicker>
               <div
                 style={{
-                  width: 400,
-                  height: 400,
+                  width: 360,
+                  height: 360,
                   borderRadius: "50%",
                   display: "grid",
                   placeItems: "center",
@@ -129,10 +164,10 @@ export default function Soulmate() {
                   style={{
                     fontFamily: "var(--font-display)",
                     fontWeight: 800,
-                    fontSize: 260,
+                    fontSize: 232,
                     lineHeight: 0.8,
                     letterSpacing: "-0.06em",
-                    color: "#f7f2e9",
+                    color: "#fffaf0",
                     textShadow: `0 0 80px ${accent}`,
                   }}
                 >
@@ -140,6 +175,7 @@ export default function Soulmate() {
                 </motion.span>
               </div>
               <CardTitle size={54}>Their name starts with {result.first}</CardTitle>
+              {identity && <CardSub>{identity} · manifesting in progress</CardSub>}
               <CardSub>{result.sign}</CardSub>
               <CardSticker accent={accent}>{result.chance}% cosmic certainty</CardSticker>
             </div>
@@ -152,16 +188,16 @@ export default function Soulmate() {
             { label: "When it happens", value: result.month, emoji: "🗓️" },
             { label: "Second letter", value: result.second, emoji: "🔤" },
           ].map((item) => (
-            <div key={item.label} className="rounded-3xl border border-white/12 bg-white/[0.04] p-6">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cream/55">{item.label}</p>
-              <p className="mt-2 flex items-start gap-2 text-[13px] leading-relaxed text-cream/70">
+            <div key={item.label} className="rounded-3xl border border-ink/12 bg-card/60 p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/65">{item.label}</p>
+              <p className="mt-2 flex items-start gap-2 text-[13px] leading-relaxed text-ink/70">
                 <span>{item.emoji}</span> {item.value}
               </p>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-center text-[12px] leading-relaxed text-cream/55">
-          Their name is probably <span className="text-fuchsia-300">{result.nameShape}…</span> or not. The universe is
+        <p className="mt-4 text-center text-[12px] leading-relaxed text-ink/65">
+          Their name is probably <span style={{ color: accent }}>{result.nameShape}…</span> or not. The universe is
           mysterious. Your group chat is not.
         </p>
       </ResultStage>
@@ -169,8 +205,18 @@ export default function Soulmate() {
   }
 
   return (
-    <FormPanel accent={accent} title="The universe has a letter for you" subtitle="One name in, one initial out. Accuracy is not the point. Drama is.">
-      <SoloForm accent={accent} cta="Reveal my initial" disabled={!name.trim()} onSubmit={submit}>
+    <FormPanel
+      accent={accent}
+      title="The universe has a letter for you"
+      subtitle="Name, city, age, gender. The universe needs context before it commits to a first letter."
+    >
+      <SoloForm
+        accent={accent}
+        cta="Reveal my initial"
+        disabled={!complete}
+        onSubmit={submit}
+        note="Runs on your device. Nothing is uploaded."
+      >
         <Field
           label="Your name"
           value={name}
@@ -178,6 +224,27 @@ export default function Soulmate() {
           placeholder="e.g. Aryan"
           maxLength={32}
         />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="City"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            placeholder="e.g. Mumbai"
+            maxLength={40}
+          />
+          <Field
+            label="Age"
+            hint="13–99"
+            type="number"
+            inputMode="numeric"
+            min={13}
+            max={99}
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+            placeholder="e.g. 23"
+          />
+        </div>
+        <ChoiceField label="Gender" value={gender} onChange={setGender} options={genders} />
       </SoloForm>
     </FormPanel>
   );

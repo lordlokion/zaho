@@ -15,7 +15,7 @@ export function ShareCard({
   slug,
   children,
   background,
-  tone = "dark",
+  tone = "paper",
 }: {
   accent: string;
   emoji: string;
@@ -25,21 +25,21 @@ export function ShareCard({
   background?: string;
   tone?: "dark" | "paper";
 }) {
-  const ink = tone === "paper" ? "#151018" : "#f7f2e9";
-  const soft = tone === "paper" ? "#151018a8" : "#f7f2e966";
+  const ink = tone === "paper" ? "#17111f" : "#f7f2e9";
+  const soft = tone === "paper" ? "#17111f99" : "#f7f2e966";
   return (
     <div
       className="relative overflow-hidden"
       style={{
         width: CARD_WIDTH,
         height: CARD_HEIGHT,
-        backgroundColor: tone === "paper" ? "#efe7d8" : "#0a0810",
+        backgroundColor: tone === "paper" ? "#fbf5e8" : "#0a0810",
         backgroundImage:
           background ??
-          `radial-gradient(90% 62% at 12% -4%, ${accent}66 0%, transparent 58%),
-           radial-gradient(70% 50% at 100% 8%, ${accent}2e 0%, transparent 60%),
-           radial-gradient(90% 70% at 50% 120%, ${accent}33 0%, transparent 62%),
-           linear-gradient(158deg, #100c18 0%, #0a0810 52%, #06050a 100%)`,
+          `radial-gradient(90% 62% at 12% -4%, ${accent}2e 0%, transparent 58%),
+           radial-gradient(70% 50% at 100% 8%, ${accent}1f 0%, transparent 60%),
+           radial-gradient(90% 70% at 50% 120%, ${accent}22 0%, transparent 62%),
+           linear-gradient(158deg, #fffaf1 0%, #fbf5e8 52%, #f4ecdc 100%)`,
         fontFamily: "var(--font-sans)",
         color: ink,
       }}
@@ -51,7 +51,7 @@ export function ShareCard({
           inset: 0,
           opacity: 0.5,
           backgroundImage:
-            "linear-gradient(to right, #ffffff08 1px, transparent 1px), linear-gradient(to bottom, #ffffff08 1px, transparent 1px)",
+            "linear-gradient(to right, #17111f0a 1px, transparent 1px), linear-gradient(to bottom, #17111f0a 1px, transparent 1px)",
           backgroundSize: "72px 72px",
           maskImage: "radial-gradient(120% 90% at 50% 0%, black 20%, transparent 78%)",
           WebkitMaskImage: "radial-gradient(120% 90% at 50% 0%, black 20%, transparent 78%)",
@@ -88,7 +88,7 @@ export function ShareCard({
         style={{
           position: "absolute",
           inset: 0,
-          opacity: tone === "paper" ? 0.35 : 0.5,
+          opacity: tone === "paper" ? 0.28 : 0.5,
           mixBlendMode: tone === "paper" ? "multiply" : "overlay",
           backgroundImage:
             "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E\")",
@@ -116,7 +116,7 @@ export function ShareCard({
               display: "grid",
               placeItems: "center",
               background: `linear-gradient(140deg, ${accent}, #ffffff22)`,
-              color: "#0a0810",
+              color: tone === "paper" ? "#fffaf0" : "#0a0810",
               fontWeight: 800,
               fontSize: 24,
               fontFamily: "var(--font-display)",
@@ -131,7 +131,7 @@ export function ShareCard({
               fontWeight: 700,
               letterSpacing: "0.22em",
               fontFamily: "var(--font-display)",
-              color: tone === "paper" ? "#151018cc" : "#f7f2e9dd",
+              color: tone === "paper" ? "#17111fcc" : "#f7f2e9dd",
             }}
           >
             ZAHO.APP
@@ -144,11 +144,11 @@ export function ShareCard({
             gap: 12,
             padding: "10px 18px",
             borderRadius: 999,
-            border: tone === "paper" ? "1px solid #15101826" : "1px solid #ffffff1f",
-            background: tone === "paper" ? "#1510180d" : "#ffffff0d",
+            border: tone === "paper" ? "1px solid #17111f26" : "1px solid #ffffff1f",
+            background: tone === "paper" ? "#17111f0a" : "#ffffff0d",
             fontSize: 18,
             letterSpacing: "0.14em",
-            color: tone === "paper" ? "#151018b3" : "#f7f2e9b3",
+            color: tone === "paper" ? "#17111fb3" : "#f7f2e9b3",
           }}
         >
           <span style={{ fontSize: 22 }}>{emoji}</span>
@@ -184,7 +184,7 @@ export function ShareCard({
           alignItems: "center",
           justifyContent: "space-between",
           paddingTop: 26,
-          borderTop: tone === "paper" ? "1px solid #1510181f" : "1px solid #ffffff14",
+          borderTop: tone === "paper" ? "1px solid #17111f1f" : "1px solid #ffffff14",
           fontSize: 19,
           letterSpacing: "0.02em",
           color: soft,
@@ -198,8 +198,8 @@ export function ShareCard({
               gap: 8,
               padding: "11px 22px",
               borderRadius: 999,
-              background: tone === "paper" ? "#151018" : accent,
-              color: tone === "paper" ? "#f7f2e9" : "#0a0810",
+              background: tone === "paper" ? "#17111f" : accent,
+              color: tone === "paper" ? "#fbf5e8" : "#0a0810",
               fontWeight: 800,
               fontSize: 22,
               letterSpacing: "0.08em",
@@ -209,7 +209,7 @@ export function ShareCard({
           >
             Try yours <span style={{ fontSize: 22, lineHeight: 0.8 }}>→</span>
           </span>
-          <span style={{ color: tone === "paper" ? "#7c2d12" : "#f7f2e9e6", fontWeight: 700, fontSize: 28 }}>
+          <span style={{ color: tone === "paper" ? "#17111f" : "#f7f2e9e6", fontWeight: 700, fontSize: 28 }}>
             zaho.app/g/{slug}
           </span>
         </div>
@@ -229,7 +229,7 @@ export function CardKicker({ children, accent }: { children: ReactNode; accent: 
         fontWeight: 600,
         letterSpacing: "0.3em",
         textTransform: "uppercase",
-        color: `${accent}dd`,
+        color: accent,
       }}
     >
       {children}
@@ -257,8 +257,8 @@ export function CardStat({
             fontWeight: 800,
             fontSize: 290,
             letterSpacing: "-0.075em",
-            color: "#f7f2e9",
-            textShadow: `0 24px 90px ${accent}55`,
+            color: "#17111f",
+            textShadow: `0 24px 70px ${accent}33`,
           }}
         >
           {value}
@@ -278,7 +278,7 @@ export function CardStat({
           </span>
         )}
       </div>
-      {caption && <div style={{ fontSize: 30, color: "#f7f2e9a8", letterSpacing: "-0.01em" }}>{caption}</div>}
+      {caption && <div style={{ fontSize: 30, color: "#17111f99", letterSpacing: "-0.01em" }}>{caption}</div>}
     </div>
   );
 }
@@ -301,15 +301,15 @@ export function CardTitle({ children, size = 72 }: { children: ReactNode; size?:
 }
 
 export function CardSub({ children }: { children: ReactNode }) {
-  return <div style={{ fontSize: 30, lineHeight: 1.4, color: "#f7f2e9a8" }}>{children}</div>;
+  return <div style={{ fontSize: 30, lineHeight: 1.4, color: "#17111f99" }}>{children}</div>;
 }
 
 export function CardNames({ left, right, accent }: { left: string; right: string; accent: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40, fontWeight: 600 }}>
-      <span style={{ color: "#f7f2e9" }}>{left}</span>
+      <span style={{ color: "#17111f" }}>{left}</span>
       <span style={{ color: accent, fontSize: 34 }}>+</span>
-      <span style={{ color: "#f7f2e9" }}>{right}</span>
+      <span style={{ color: "#17111f" }}>{right}</span>
     </div>
   );
 }
@@ -333,7 +333,7 @@ export function CardSticker({
         padding: "14px 24px",
         borderRadius: 999,
         background: accent,
-        color: "#0a0810",
+        color: "#fffaf0",
         fontWeight: 700,
         fontSize: 22,
         letterSpacing: "0.02em",
@@ -366,7 +366,7 @@ export function CardRows({
             alignItems: "baseline",
             gap: 18,
             padding: "18px 0",
-            borderBottom: i === rows.length - 1 ? "none" : "1px solid #ffffff14",
+            borderBottom: i === rows.length - 1 ? "none" : "1px solid #17111f14",
           }}
         >
           {numbered && (
@@ -374,7 +374,7 @@ export function CardRows({
               {String(i + 1).padStart(2, "0")}
             </span>
           )}
-          <span style={{ fontSize: 28, color: "#f7f2e97a", minWidth: 132 }}>{row.label}</span>
+          <span style={{ fontSize: 28, color: "#17111f77", minWidth: 132 }}>{row.label}</span>
           <span style={{ fontSize: 30, fontWeight: 600, flex: 1, textAlign: "right" }}>{row.value}</span>
         </div>
       ))}

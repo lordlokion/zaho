@@ -16,9 +16,9 @@ export function GamePage() {
     <GameShell game={game}>
       <Suspense
         fallback={
-          <div className="flex min-h-[280px] items-center justify-center gap-3 rounded-3xl border border-white/12 bg-white/[0.04]">
+          <div className="flex min-h-[280px] items-center justify-center gap-3 rounded-3xl border border-ink/12 bg-ink/[0.04]">
             <Spinner accent={game.accent} />
-            <span className="text-[12px] uppercase tracking-[0.2em] text-cream/55">loading app</span>
+            <span className="text-[12px] uppercase tracking-[0.2em] text-ink/65">loading app</span>
           </div>
         }
       >

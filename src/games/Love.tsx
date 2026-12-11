@@ -1,15 +1,15 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { CardKicker, CardNames, CardStat, CardSticker, CardTitle, ShareCard } from "@/components/ShareCard";
-import { DuoForm, FormPanel, Scanning } from "@/components/forms";
+import { CardKicker, CardNames, CardStat, CardSticker, CardSub, CardTitle, ShareCard } from "@/components/ShareCard";
+import { FormPanel, Scanning } from "@/components/forms";
 import { ResultStage } from "@/components/ResultStage";
-import { StatBar } from "@/components/ui";
+import { Btn, ChoiceField, Field, StatBar } from "@/components/ui";
 import { useCountUp, useFlow, useMountParams } from "@/lib/flow";
 import { celebrate } from "@/lib/celebrate";
-import { intBetween, key, makeRng, pickN, vibeScore } from "@/lib/seed";
+import { intBetween, makeRng, pickN, vibeScore } from "@/lib/seed";
 import { clearParams, setParams } from "@/lib/url";
 import { recallValue, rememberValue } from "@/lib/played";
 
-const accent = "#fb7185";
+const accent = "#D81B60";
 
 const verdicts = [
   { min: 96, title: "Made for each other", line: "It's honestly a little disgusting. Congratulations.", tag: "certified soulmates" },
@@ -31,47 +31,99 @@ const receipts = [
   "a food order you refuse to split",
 ];
 
+const genders = [
+  { value: "girl", label: "girl" },
+  { value: "boy", label: "boy" },
+  { value: "nonbinary", label: "non-binary" },
+  { value: "none", label: "not saying" },
+];
+
+function prettyGender(value: string): string {
+  return genders.find((g) => g.value === value)?.label ?? "";
+}
+
+function validAge(value: string): boolean {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 13 && n <= 99;
+}
+
+function ageOr(value: string, fallback: string): string {
+  return validAge(value) ? value : fallback;
+}
+
 type LoveResult = ReturnType<typeof compute>;
 
-function compute(a: string, b: string) {
-  const seed = key(a, b) + "|love";
+function compute(a: string, b: string, ageA = "", ageB = "", genderA = "", genderB = "") {
+  const aAge = ageOr(ageA, "22");
+  const bAge = ageOr(ageB, "24");
+  const gap = Math.abs(Number(aAge) - Number(bAge));
+  const seed = [a, b, aAge, bAge, genderA, genderB, "love"].join("|");
   const rng = makeRng(seed);
-  const score = vibeScore(seed, 47, 99);
+  const base = vibeScore(seed, 47, 99);
+  const score = Math.max(34, Math.min(99, base - Math.min(6, Math.floor(gap / 4))));
   const chemistry = Math.min(100, Math.max(35, score + intBetween(rng, -7, 7)));
   const chaos = intBetween(rng, 48, 99);
-  const longevity = Math.min(100, Math.max(28, Math.round((score + chemistry) / 2 + intBetween(rng, -9, 8))));
+  const longevity = Math.min(
+    100,
+    Math.max(28, Math.round((score + chemistry) / 2 + intBetween(rng, -9, 8) + (gap <= 3 ? 3 : gap >= 9 ? -5 : 0))),
+  );
   const verdict = verdicts.find((v) => score >= v.min) ?? verdicts[verdicts.length - 1];
+  const read =
+    genderA && genderB && genderA === genderB
+      ? "The algorithm clocked the matching energy immediately."
+      : gap >= 8
+        ? "The age gap is doing cardio. The vibes are keeping up."
+        : genderA === "nonbinary" || genderB === "nonbinary"
+          ? "Pronouns respected, chemistry confirmed, chaos pending."
+          : "The math is mathing, which is honestly the scary part.";
   return {
     score,
     chemistry,
     chaos,
     longevity,
     ...verdict,
+    read,
+    aAge,
+    bAge,
     receipt: pickN(rng, receipts, 3),
   };
 }
 
 export default function Love() {
-  const params = useMountParams(["a", "b"]);
+  const params = useMountParams(["a", "b"], ["aa", "ab", "ga", "gb"]);
   const [a, setA] = useState(() => params?.a ?? recallValue("name"));
   const [b, setB] = useState(() => params?.b ?? recallValue("crush"));
-  const [result, setResult] = useState<LoveResult | null>(params ? compute(params.a!, params.b!) : null);
+  const [ageA, setAgeA] = useState(() => params?.aa ?? "");
+  const [ageB, setAgeB] = useState(() => params?.ab ?? "");
+  const [genderA, setGenderA] = useState(() => params?.ga ?? "");
+  const [genderB, setGenderB] = useState(() => params?.gb ?? "");
+  const [result, setResult] = useState<LoveResult | null>(() =>
+    params ? compute(params.a!, params.b!, params.aa, params.ab, params.ga, params.gb) : null,
+  );
   const { phase, reveal, reset } = useFlow(params ? "result" : "form");
   const shown = useCountUp(result?.score ?? 0);
 
   useEffect(() => {
     if (phase === "result" && result) {
-      setParams({ a: a.trim(), b: b.trim() });
+      const query: Record<string, string> = { a: a.trim(), b: b.trim() };
+      if (validAge(ageA)) query.aa = ageA;
+      if (validAge(ageB)) query.ab = ageB;
+      if (genderA) query.ga = genderA;
+      if (genderB) query.gb = genderB;
+      setParams(query);
       rememberValue("name", a);
       rememberValue("crush", b);
     }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const complete =
+    a.trim().length > 0 && b.trim().length > 0 && validAge(ageA) && validAge(ageB) && Boolean(genderA) && Boolean(genderB);
+
   const submit = () => {
+    if (!complete) return;
     reveal(() => {
-      const next = compute(a, b);
-      setResult(next);
-      celebrate(["#fb7185", "#f0abfc", "#f9a8d4", "#fde68a"]);
+      setResult(compute(a, b, ageA, ageB, genderA, genderB));
+      celebrate(["#D81B60", "#f0abfc", "#f9a8d4", "#fde68a"]);
     });
   };
 
@@ -104,34 +156,43 @@ export default function Love() {
         onAgain={restart}
         card={
           <ShareCard accent={accent} emoji="❤️" index={1} slug="love">
-            <CardKicker accent={accent}>love compatibility</CardKicker>
+            <CardKicker accent={accent}>love compatibility · {result.aAge} &amp; {result.bAge}</CardKicker>
             <CardStat value={result.score} suffix="%" accent={accent} />
             <CardNames left={a} right={b} accent={accent} />
+            <CardSub>
+              {prettyGender(genderA) || "not saying"} + {prettyGender(genderB) || "not saying"} · {result.read}
+            </CardSub>
             <CardTitle size={62}>{result.title}</CardTitle>
             <CardSticker accent={accent}>{result.tag}</CardSticker>
           </ShareCard>
         }
       >
-        <div className="mt-8 rounded-3xl border border-white/12 bg-white/[0.03] p-6">
-          <div className="flex items-end justify-between">
+        <div className="mt-8 rounded-3xl border border-ink/12 bg-card/60 p-6">
+          <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">the breakdown</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">the breakdown</p>
               <h3 className="display mt-1 text-2xl">
-                {shown}% <span className="ml-2 text-cream/55">· {result.title}</span>
+                {shown}% <span className="ml-2 text-ink/65">· {result.title}</span>
               </h3>
             </div>
             <span className="text-2xl">📈</span>
           </div>
+          <p className="mt-2 text-[11px] text-ink/70">
+            {result.aAge} · {prettyGender(genderA) || "not saying"} + {result.bAge} · {prettyGender(genderB) || "not saying"}
+          </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             <StatBar label="Chemistry" value={result.chemistry} accent={accent} />
             <StatBar label="Chaos" value={result.chaos} accent={accent} />
             <StatBar label="Longevity" value={result.longevity} accent={accent} />
           </div>
-          <div className="mt-5 border-t border-white/12 pt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/55">your shared evidence</p>
+          <div className="mt-5 rounded-2xl border border-ink/12 bg-brand-3/40 px-4 py-3 text-[12.5px] leading-relaxed text-ink/75">
+            <span className="font-semibold text-ink">the read:</span> {result.read}
+          </div>
+          <div className="mt-5 border-t border-ink/12 pt-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/65">your shared evidence</p>
             <ul className="mt-2.5 space-y-1.5">
               {result.receipt.map((item) => (
-                <li key={item} className="flex items-start gap-2 text-[12.5px] text-cream/70">
+                <li key={item} className="flex items-start gap-2 text-[12.5px] text-ink/70">
                   <span className="mt-1.5 size-1 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
                   {item}
                 </li>
@@ -139,7 +200,7 @@ export default function Love() {
             </ul>
           </div>
         </div>
-        <p className="mt-4 text-center text-[11px] leading-relaxed text-cream/60">
+        <p className="mt-4 text-center text-[11px] leading-relaxed text-ink/70">
           Send this link to {b.trim() || "them"} and watch the read receipt do its thing.
         </p>
       </ResultStage>
@@ -147,20 +208,61 @@ export default function Love() {
   }
 
   return (
-    <FormPanel accent={accent} title="Two names. One extremely official score." subtitle="There is no algorithm. There is vibes, math, and your name in lowercase.">
-      <DuoForm
-        a={a}
-        b={b}
-        setA={setA}
-        setB={setB}
-        labelA="Your name"
-        labelB="Their name"
-        placeholderA="e.g. Aditi"
-        placeholderB="e.g. Rahul"
-        accent={accent}
-        cta="Calculate our love"
-        onSubmit={submit}
-      />
+    <FormPanel accent={accent} title="Two names. One extremely official score." subtitle="Ages and genders are in the mix now. The algorithm has never been nosier.">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        className="space-y-6"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-2xl border border-ink/12 bg-card/50 p-4">
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: accent }}>
+              you
+            </p>
+            <div className="space-y-4">
+              <Field label="Your name" value={a} onChange={(e) => setA(e.target.value)} placeholder="e.g. Aditi" maxLength={32} />
+              <Field
+                label="Age"
+                hint="13–99"
+                type="number"
+                inputMode="numeric"
+                min={13}
+                max={99}
+                value={ageA}
+                onChange={(e) => setAgeA(e.target.value)}
+                placeholder="e.g. 22"
+              />
+              <ChoiceField label="Gender" value={genderA} onChange={setGenderA} options={genders} />
+            </div>
+          </div>
+          <div className="rounded-2xl border border-ink/12 bg-card/50 p-4">
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: accent }}>
+              them
+            </p>
+            <div className="space-y-4">
+              <Field label="Their name" value={b} onChange={(e) => setB(e.target.value)} placeholder="e.g. Rahul" maxLength={32} />
+              <Field
+                label="Age"
+                hint="13–99"
+                type="number"
+                inputMode="numeric"
+                min={13}
+                max={99}
+                value={ageB}
+                onChange={(e) => setAgeB(e.target.value)}
+                placeholder="e.g. 24"
+              />
+              <ChoiceField label="Gender" value={genderB} onChange={setGenderB} options={genders} />
+            </div>
+          </div>
+        </div>
+        <Btn type="submit" variant="accent" accent={accent} size="lg" className="w-full" disabled={!complete} arrow>
+          Calculate our love
+        </Btn>
+        <p className="text-center text-[11px] text-ink/70">Names are mixed locally. Nothing is saved or sent anywhere.</p>
+      </form>
       <div className="mt-6 flex items-center justify-center gap-3 opacity-70" style={{ "--a": accent } as CSSProperties}>
         {["❤️", "💌", "💅", "🫶"].map((e, i) => (
           <span key={e} className="animate-float text-lg" style={{ animationDelay: `${i * -1.4}s` }}>
